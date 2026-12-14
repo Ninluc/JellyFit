@@ -108,4 +108,41 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get wifiOnlySyncGuidance =>
       'Évitez de télécharger de la musique via le réseau mobile.';
+
+  @override
+  String get saveSettings => 'Enregistrer les paramètres';
+
+  @override
+  String get testConnection => 'Tester la connexion à Jellyfin';
+
+  @override
+  String get chooseCacheLocation => 'Choisir l’emplacement du cache';
+
+  @override
+  String get requiredSetting => 'Ce paramètre est obligatoire.';
+
+  @override
+  String get invalidServerUrl =>
+      'Saisissez une URL de serveur HTTP ou HTTPS valide.';
+
+  @override
+  String get positiveTrackCount => 'Saisissez un nombre entier positif.';
+
+  @override
+  String get invalidSettings => 'Vérifiez les paramètres signalés.';
+
+  @override
+  String get settingsSaved => 'Paramètres enregistrés.';
+
+  @override
+  String get settingsSaveFailed => 'Impossible d’enregistrer les paramètres.';
+
+  @override
+  String get settingsLoadFailed => 'Impossible de charger les paramètres.';
+
+  @override
+  String get connectionSuccessful => 'Connexion à Jellyfin réussie.';
+
+  @override
+  String get connectionFailed => 'Impossible de se connecter à Jellyfin.';
 }

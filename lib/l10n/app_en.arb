@@ -62,5 +62,17 @@
   "maximumCachedTracks": "Maximum cached tracks",
   "maximumCachedTracksGuidance": "Set the maximum number of tracks to keep on this device.",
   "wifiOnlySync": "Wi-Fi only sync",
-  "wifiOnlySyncGuidance": "Avoid downloading music over a mobile connection."
+  "wifiOnlySyncGuidance": "Avoid downloading music over a mobile connection.",
+  "saveSettings": "Save settings",
+  "testConnection": "Test Jellyfin connection",
+  "chooseCacheLocation": "Choose cache location",
+  "requiredSetting": "This setting is required.",
+  "invalidServerUrl": "Enter a valid HTTP or HTTPS server URL.",
+  "positiveTrackCount": "Enter a positive whole number.",
+  "invalidSettings": "Review the highlighted settings.",
+  "settingsSaved": "Settings saved.",
+  "settingsSaveFailed": "Could not save settings.",
+  "settingsLoadFailed": "Could not load settings.",
+  "connectionSuccessful": "Jellyfin connection successful.",
+  "connectionFailed": "Could not connect to Jellyfin."
 }
