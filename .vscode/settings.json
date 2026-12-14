@@ -1,0 +1,8 @@
+{
+    "conventionalCommits.scopes": [
+        "general",
+        "cicd",
+        "lang",
+        "app",
+    ]
+}
