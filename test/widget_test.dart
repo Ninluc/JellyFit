@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jellyfit/main.dart';
+import 'package:jellyfit/app/jellyfit_app.dart';
 
 void useMobileViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
@@ -9,69 +10,98 @@ void useMobileViewport(WidgetTester tester) {
   addTearDown(tester.view.resetDevicePixelRatio);
 }
 
+Widget buildApp({Locale? locale}) {
+  return ProviderScope(child: JellyFitApp(locale: locale));
+}
+
 void main() {
-  testWidgets('starts on the sample track list', (tester) async {
-    useMobileViewport(tester);
-    await tester.pumpWidget(const JellyFitApp());
-
-    expect(find.text('Your music'), findsOneWidget);
-    expect(find.text('4 example tracks'), findsOneWidget);
-    expect(find.text('SAMPLE DATA'), findsOneWidget);
-    expect(find.text('Back In Black'), findsOneWidget);
-    expect(find.byTooltip('Settings'), findsOneWidget);
-  });
-
-  testWidgets('header navigates between track list and settings', (
+  testWidgets('starts on the sample library with movement-friendly controls', (
     tester,
   ) async {
     useMobileViewport(tester);
-    await tester.pumpWidget(const JellyFitApp());
+    await tester.pumpWidget(buildApp());
+
+    expect(find.text('Your music'), findsOneWidget);
+    expect(find.text('Sample library · 4 tracks'), findsOneWidget);
+    expect(find.text('Highway to Hell'), findsWidgets);
+
+    final pauseButton = tester.getSize(
+      find.byKey(const ValueKey('mini-player-pause')),
+    );
+    expect(pauseButton.width, greaterThanOrEqualTo(88));
+    expect(pauseButton.height, greaterThanOrEqualTo(88));
+
+    await tester.tap(find.byTooltip('Pause'));
+    await tester.pump();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('header navigates between library and settings', (tester) async {
+    useMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
 
     await tester.tap(find.byTooltip('Settings'));
     await tester.pumpAndSettle();
 
     expect(find.text('Jellyfin'), findsOneWidget);
-    expect(find.text('EXAMPLE SETTINGS'), findsOneWidget);
-    expect(find.text('https://jellyfin.example'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('500 tracks (example)'),
-      160,
-      scrollable: find.byType(Scrollable).first,
+    expect(
+      find.text('Enter the full address, including http:// or https://.'),
+      findsOneWidget,
     );
-    expect(find.text('500 tracks (example)'), findsOneWidget);
+    expect(
+      find.text('Find or create an API key in Jellyfin Dashboard → API Keys.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'In Jellyfin Dashboard → Users, select your account and copy its user ID.',
+      ),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.byTooltip('Track list'));
+    await tester.tap(find.byTooltip('Music library'));
     await tester.pumpAndSettle();
 
     expect(find.text('Your music'), findsOneWidget);
   });
 
-  testWidgets('mini-player opens the now-playing preview', (tester) async {
+  testWidgets('mini-player and song rows open the now-playing screen', (
+    tester,
+  ) async {
     useMobileViewport(tester);
-    await tester.pumpWidget(const JellyFitApp());
+    await tester.pumpWidget(buildApp());
 
     await tester.tap(find.byKey(const ValueKey('open-now-playing')));
     await tester.pumpAndSettle();
 
-    expect(find.text('ARTWORK PREVIEW'), findsOneWidget);
+    expect(find.byKey(const ValueKey('now-playing-screen')), findsOneWidget);
     expect(find.text('Highway to Hell'), findsOneWidget);
-    expect(find.text('PREVIEW'), findsOneWidget);
-    expect(find.byTooltip('Demo pause control'), findsOneWidget);
-    expect(find.byTooltip('Track list'), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsOneWidget);
+    expect(find.byTooltip('Previous track'), findsOneWidget);
+    expect(find.byTooltip('Next track'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Music library'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('song-Back In Black')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('now-playing-screen')), findsOneWidget);
+    expect(find.text('Back In Black'), findsOneWidget);
   });
 
-  testWidgets('player controls clearly remain demo-only', (tester) async {
+  testWidgets('settings labels and key guidance are localized in French', (
+    tester,
+  ) async {
     useMobileViewport(tester);
-    await tester.pumpWidget(const JellyFitApp());
-    await tester.tap(find.byKey(const ValueKey('open-now-playing')));
+    await tester.pumpWidget(buildApp(locale: const Locale('fr')));
+    await tester.tap(find.byTooltip('Paramètres'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Demo pause control'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Serveur Jellyfin'), findsWidgets);
     expect(
-      find.text('Demo control only — audio playback is not connected.'),
+      find.text('Saisissez l’adresse complète, avec http:// ou https://.'),
       findsOneWidget,
     );
+    expect(find.textContaining('Tableau de bord Jellyfin'), findsWidgets);
   });
 }

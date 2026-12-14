@@ -1,37 +1,25 @@
-class DemoTrack {
-  const DemoTrack({
-    required this.title,
-    required this.artist,
-    required this.album,
-    required this.duration,
-  });
+import '../../../core/domain/models/song.dart';
 
-  final String title;
-  final String artist;
-  final String album;
-  final String duration;
-}
-
-const demoTracks = <DemoTrack>[
-  DemoTrack(
+const sampleSongs = <Song>[
+  Song(
     title: 'Highway to Hell',
     artist: 'AC/DC',
     album: 'Highway to Hell',
     duration: '3:28',
   ),
-  DemoTrack(
+  Song(
     title: 'Back In Black',
     artist: 'AC/DC',
     album: 'Back In Black',
     duration: '4:15',
   ),
-  DemoTrack(
+  Song(
     title: 'Thunderstruck',
     artist: 'AC/DC',
     album: 'The Razors Edge',
     duration: '4:52',
   ),
-  DemoTrack(
+  Song(
     title: 'You Shook Me All Night Long',
     artist: 'AC/DC',
     album: 'Back In Black',

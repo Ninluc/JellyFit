@@ -1,48 +1,42 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../models/demo_track.dart';
-import '../widgets/demo_notice.dart';
+import '../../../../app/providers/selected_song_provider.dart';
+import '../../../../l10n/app_localizations.dart';
 
-class NowPlayingScreen extends StatelessWidget {
-  const NowPlayingScreen({required this.onDemoControlTap, super.key});
-
-  final VoidCallback onDemoControlTap;
+class NowPlayingScreen extends ConsumerWidget {
+  const NowPlayingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
-    final track = demoTracks.first;
+    final localizations = AppLocalizations.of(context)!;
+    final song = ref.watch(selectedSongProvider);
 
     return LayoutBuilder(
       key: const ValueKey('now-playing-screen'),
       builder: (context, constraints) {
-        final desiredArtworkSize = (constraints.maxHeight * 0.38)
+        final artworkSize = (constraints.maxHeight * 0.38)
             .clamp(120.0, 300.0)
             .toDouble();
         final availableArtworkWidth = constraints.maxWidth - 48;
-        final artworkSize = desiredArtworkSize < availableArtworkWidth
-            ? desiredArtworkSize
-            : availableArtworkWidth;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: (constraints.maxHeight - 36)
+              minHeight: (constraints.maxHeight - 44)
                   .clamp(0.0, double.infinity)
                   .toDouble(),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const DemoNotice(
-                  label: 'PREVIEW',
-                  message: 'sample track · no audio playing',
-                ),
-                const SizedBox(height: 22),
                 Center(
                   child: SizedBox(
-                    width: artworkSize,
+                    width: artworkSize < availableArtworkWidth
+                        ? artworkSize
+                        : availableArtworkWidth,
                     child: AspectRatio(
                       aspectRatio: 1,
                       child: Container(
@@ -55,25 +49,11 @@ class NowPlayingScreen extends StatelessWidget {
                           ),
                           border: Border.all(color: const Color(0xFFD7EBDD)),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.music_note_rounded,
-                              size: 80,
-                              color: colors.primary,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              'ARTWORK PREVIEW',
-                              style: Theme.of(context).textTheme.labelSmall
-                                  ?.copyWith(
-                                    color: colors.primary,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.2,
-                                  ),
-                            ),
-                          ],
+                        child: Icon(
+                          Icons.music_note_rounded,
+                          size: 80,
+                          color: colors.primary,
+                          semanticLabel: localizations.albumArtwork,
                         ),
                       ),
                     ),
@@ -81,7 +61,7 @@ class NowPlayingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  track.title,
+                  song.title,
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
@@ -90,7 +70,7 @@ class NowPlayingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  '${track.artist} · ${track.album}',
+                  '${song.artist} · ${song.album}',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                     color: colors.onSurfaceVariant,
@@ -98,8 +78,7 @@ class NowPlayingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Semantics(
-                  label:
-                      'Sample track progress, 1 minute 24 seconds of 3 minutes 28 seconds',
+                  label: localizations.trackProgress('1:24', song.duration),
                   child: ExcludeSemantics(
                     child: LinearProgressIndicator(
                       value: 0.4,
@@ -116,7 +95,7 @@ class NowPlayingScreen extends StatelessWidget {
                   children: [
                     Text('1:24', style: Theme.of(context).textTheme.labelSmall),
                     Text(
-                      track.duration,
+                      song.duration,
                       style: Theme.of(context).textTheme.labelSmall,
                     ),
                   ],
@@ -126,34 +105,34 @@ class NowPlayingScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     IconButton(
-                      tooltip: 'Demo previous track control',
-                      onPressed: onDemoControlTap,
+                      tooltip: localizations.previousTrack,
+                      onPressed: () {},
                       icon: const Icon(Icons.skip_previous_rounded),
                       iconSize: 34,
                       constraints: const BoxConstraints(
-                        minWidth: 56,
-                        minHeight: 56,
+                        minWidth: 64,
+                        minHeight: 64,
                       ),
                     ),
                     const SizedBox(width: 14),
                     SizedBox(
-                      width: 68,
-                      height: 68,
+                      width: 80,
+                      height: 80,
                       child: IconButton.filled(
-                        tooltip: 'Demo pause control',
-                        onPressed: onDemoControlTap,
-                        icon: const Icon(Icons.pause_rounded, size: 36),
+                        tooltip: localizations.pause,
+                        onPressed: () {},
+                        icon: const Icon(Icons.pause_rounded, size: 42),
                       ),
                     ),
                     const SizedBox(width: 14),
                     IconButton(
-                      tooltip: 'Demo next track control',
-                      onPressed: onDemoControlTap,
+                      tooltip: localizations.nextTrack,
+                      onPressed: () {},
                       icon: const Icon(Icons.skip_next_rounded),
                       iconSize: 34,
                       constraints: const BoxConstraints(
-                        minWidth: 56,
-                        minHeight: 56,
+                        minWidth: 64,
+                        minHeight: 64,
                       ),
                     ),
                   ],

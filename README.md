@@ -1,28 +1,37 @@
 # JellyFit
 
-JellyFit is a mobile-first Flutter UI shell for a Jellyfin music player. The
-current app is a visual prototype based on [`docs/frame-layout.png`](docs/frame-layout.png):
+JellyFit is a mobile-first Flutter music player for Jellyfin. This build
+contains the navigable library, Now Playing, and settings UI with a small
+sample library. Playback, Jellyfin requests, settings persistence, caching, and
+sensors are not connected yet.
 
-- A sample track list with a persistent mini-player.
-- A Now Playing preview with placeholder artwork, progress, and controls.
-- A Jellyfin and offline-cache settings screen with example values.
+## Project structure
 
-All content and settings are sample data. Navigation works, but playback,
-settings persistence, Jellyfin networking, caching, and sensor behavior are not
-implemented. Demo controls explain that they are not connected.
+- `lib/app/` — app setup, screen state, and shared navigation.
+- `lib/core/domain/` — shared immutable domain models.
+- `lib/features/` — feature presentation and feature-owned sample data.
+- `lib/l10n/` — English and French ARB strings.
+- `test/` — widget tests for navigation, layout, and localization.
 
-## Run the app
+Riverpod owns app-wide screen state; Flutter's generated ARB localization
+provides English and French UI text. The current controls are visual
+placeholders and do not start playback or save settings.
 
-From the project directory, run:
+## Run
+
+From the project directory:
 
 ```sh
 flutter pub get
 flutter run
 ```
 
-## Run checks
+## Verify
 
 ```sh
 flutter test
 flutter analyze
 ```
+
+Flutter generates localization accessors from `lib/l10n/app_en.arb` and
+`lib/l10n/app_fr.arb` as part of the build.
