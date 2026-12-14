@@ -4,7 +4,7 @@ JellyFit is an offline-capable Flutter music player for Jellyfin. It chooses tra
 
 ## Product scope
 
-- Treat **US.1–US.6** in the project brief as core requirements. Treat **US.7–US.9** as optional; implement them only when requested or explicitly included in the current scope.
+- Treat [`docs/user-stories.md`](../docs/user-stories.md) as the canonical source for JellyFit user stories and acceptance criteria. **US.1–US.6** are core requirements; **US.7–US.9** are optional and should only be implemented when requested or explicitly included in the current scope.
 - Implement requested work one user story at a time. Keep changes and tests focused on that story, include only necessary prerequisites, and do not silently expand into other core or optional stories. If a request spans stories, state the scope before proceeding.
 - Use [`docs/frame-layout.png`](../docs/frame-layout.png) as the rough visual reference for the library/track list, now-playing screen, and Jellyfin settings. It is a starting point, not a pixel-perfect specification; preserve its simple mobile-first structure while meeting accessibility, responsiveness, and functional requirements.
 - Preserve offline playback from cached audio and local metadata. Network access must not be required to browse or play already-cached tracks.
@@ -15,7 +15,8 @@ JellyFit is an offline-capable Flutter music player for Jellyfin. It chooses tra
 
 ## Architecture and implementation
 
-- Use Flutter and Dart. Inspect the existing code and dependencies before selecting state-management, persistence, networking, audio, sensor, or background-task packages; do not introduce a framework without a concrete need.
+- Use Flutter and Dart. Follow the agreed infrastructure documented in `.github/instructions/flutter-development.instructions.md`; do not introduce competing state, database, HTTP, or localization frameworks without discussing the need.
+- Organize code by feature while keeping genuinely shared domain concepts (such as `Song`) in a shared domain/core location. Features may have their own presentation and use cases, but must not define duplicate competing song models.
 - Keep presentation, domain logic, and data/platform access separated. Use dependency injection and immutable models where appropriate. Reserve `setState` for state that is strictly local to a widget.
 - Keep UI state out of sensor, sync, selection, and playback services. Surface permission, network, storage, and playback failures as actionable states; do not silently substitute success or discard errors.
 - Handle credentials and secrets safely: never hard-code, log, or commit them. Following the project brief, do not commit generated files such as `pubspec.lock`, `.dart_tool/`, or `.idea/`, or machine-specific configuration.
