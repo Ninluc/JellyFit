@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../features/library/presentation/screens/track_list_screen.dart';
+import '../features/player/presentation/screens/now_playing_screen.dart';
+import '../features/player/presentation/widgets/mini_player.dart';
+import '../features/settings/presentation/screens/settings_screen.dart';
+import '../l10n/app_localizations.dart';
+import 'app_screen.dart';
+import 'providers/app_screen_provider.dart';
+
+class AppShell extends ConsumerWidget {
+  const AppShell({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final screen = ref.watch(appScreenProvider);
+    final localizations = AppLocalizations.of(context)!;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+
+    final Widget page = switch (screen) {
+      AppScreen.library => const TrackListScreen(),
+      AppScreen.nowPlaying => const NowPlayingScreen(),
+      AppScreen.settings => const SettingsScreen(),
+    };
+
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: localizations.libraryNavigation,
+          onPressed: () =>
+              ref.read(appScreenProvider.notifier).show(AppScreen.library),
+          icon: const Icon(Icons.queue_music_rounded),
+        ),
+        title: const Text(
+          'JellyFit',
+          style: TextStyle(fontWeight: FontWeight.w700, letterSpacing: -0.3),
+        ),
+        actions: [
+          IconButton(
+            tooltip: localizations.settingsNavigation,
+            onPressed: () =>
+                ref.read(appScreenProvider.notifier).show(AppScreen.settings),
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
+      body: AnimatedSwitcher(
+        duration: reducedMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 220),
+        reverseDuration: reducedMotion
+            ? Duration.zero
+            : const Duration(milliseconds: 180),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.06),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(key: ValueKey(screen), child: page),
+      ),
+      bottomNavigationBar: screen == AppScreen.nowPlaying
+          ? null
+          : MiniPlayer(
+              onOpen: () => ref
+                  .read(appScreenProvider.notifier)
+                  .show(AppScreen.nowPlaying),
+            ),
+    );
+  }
+}

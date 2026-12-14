@@ -1,0 +1,57 @@
+{
+  "@@locale": "fr",
+  "libraryNavigation": "Bibliothèque musicale",
+  "settingsNavigation": "Paramètres",
+  "yourMusic": "Votre musique",
+  "sampleLibraryCount": "Bibliothèque d’exemple · {count} titres",
+  "@sampleLibraryCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songAccessibilityLabel": "{title} par {artist}, album {album}, {duration}",
+  "@songAccessibilityLabel": {
+    "placeholders": {
+      "title": {},
+      "artist": {},
+      "album": {},
+      "duration": {}
+    }
+  },
+  "openNowPlaying": "Ouvrir le lecteur pour {title} par {artist}",
+  "@openNowPlaying": {
+    "placeholders": {
+      "title": {},
+      "artist": {}
+    }
+  },
+  "pause": "Mettre en pause",
+  "previousTrack": "Titre précédent",
+  "nextTrack": "Titre suivant",
+  "albumArtwork": "Pochette de l’album",
+  "trackProgress": "Progression du titre : {position} sur {duration}",
+  "@trackProgress": {
+    "placeholders": {
+      "position": {},
+      "duration": {}
+    }
+  },
+  "jellyfin": "Jellyfin",
+  "jellyfinServer": "Serveur Jellyfin",
+  "serverUrlGuidance": "Saisissez l’adresse complète, avec http:// ou https://.",
+  "apiKey": "Clé API",
+  "apiKeyGuidance": "Trouvez ou créez une clé API dans Tableau de bord Jellyfin → Clés API.",
+  "userId": "Identifiant utilisateur",
+  "userIdGuidance": "Dans Tableau de bord Jellyfin → Utilisateurs, sélectionnez votre compte et copiez son identifiant.",
+  "musicLibrary": "Bibliothèque musicale",
+  "musicLibraryGuidance": "Sélectionnez la bibliothèque musicale de votre serveur Jellyfin.",
+  "offlineCache": "Cache hors ligne",
+  "cacheLocation": "Emplacement du cache",
+  "cacheLocationGuidance": "Choisissez où la musique téléchargée sera stockée.",
+  "maximumCachedTracks": "Nombre maximum de titres en cache",
+  "maximumCachedTracksGuidance": "Définissez le nombre maximal de titres conservés sur cet appareil.",
+  "wifiOnlySync": "Synchronisation en Wi-Fi uniquement",
+  "wifiOnlySyncGuidance": "Évitez de télécharger de la musique via le réseau mobile."
+}

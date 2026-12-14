@@ -1,0 +1,66 @@
+{
+  "@@locale": "en",
+  "libraryNavigation": "Music library",
+  "@libraryNavigation": {
+    "description": "Tooltip for the button that opens the track list."
+  },
+  "settingsNavigation": "Settings",
+  "@settingsNavigation": {
+    "description": "Tooltip for the button that opens settings."
+  },
+  "yourMusic": "Your music",
+  "sampleLibraryCount": "Sample library · {count} tracks",
+  "@sampleLibraryCount": {
+    "description": "Indicates the visible track list contains static sample data.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "songAccessibilityLabel": "{title} by {artist}, album {album}, {duration}",
+  "@songAccessibilityLabel": {
+    "description": "Accessible track description.",
+    "placeholders": {
+      "title": {},
+      "artist": {},
+      "album": {},
+      "duration": {}
+    }
+  },
+  "openNowPlaying": "Open Now Playing for {title} by {artist}",
+  "@openNowPlaying": {
+    "description": "Accessible label for opening the current song screen.",
+    "placeholders": {
+      "title": {},
+      "artist": {}
+    }
+  },
+  "pause": "Pause",
+  "previousTrack": "Previous track",
+  "nextTrack": "Next track",
+  "albumArtwork": "Album artwork",
+  "trackProgress": "Track progress: {position} of {duration}",
+  "@trackProgress": {
+    "placeholders": {
+      "position": {},
+      "duration": {}
+    }
+  },
+  "jellyfin": "Jellyfin",
+  "jellyfinServer": "Jellyfin server",
+  "serverUrlGuidance": "Enter the full address, including http:// or https://.",
+  "apiKey": "API key",
+  "apiKeyGuidance": "Find or create an API key in Jellyfin Dashboard → API Keys.",
+  "userId": "User ID",
+  "userIdGuidance": "In Jellyfin Dashboard → Users, select your account and copy its user ID.",
+  "musicLibrary": "Music library",
+  "musicLibraryGuidance": "Select the music library on your Jellyfin server.",
+  "offlineCache": "Offline cache",
+  "cacheLocation": "Cache location",
+  "cacheLocationGuidance": "Choose where downloaded music will be stored.",
+  "maximumCachedTracks": "Maximum cached tracks",
+  "maximumCachedTracksGuidance": "Set the maximum number of tracks to keep on this device.",
+  "wifiOnlySync": "Wi-Fi only sync",
+  "wifiOnlySyncGuidance": "Avoid downloading music over a mobile connection."
+}
