@@ -1,7 +1,15 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jellyfit/app/jellyfit_app.dart';
+import 'package:jellyfit/features/settings/data/jellyfin_settings_client.dart';
+import 'package:jellyfit/features/settings/data/settings_repository.dart';
+import 'package:jellyfit/features/settings/domain/jellyfin_settings.dart';
+import 'package:jellyfit/features/settings/presentation/providers/settings_provider.dart';
 
 void useMobileViewport(WidgetTester tester) {
   tester.view.physicalSize = const Size(390, 844);
@@ -11,7 +19,18 @@ void useMobileViewport(WidgetTester tester) {
 }
 
 Widget buildApp({Locale? locale}) {
-  return ProviderScope(child: JellyFitApp(locale: locale));
+  return ProviderScope(
+    overrides: [
+      settingsRepositoryProvider.overrideWithValue(_TestSettingsRepository()),
+      appSupportDirectoryProvider.overrideWithValue(
+        () async => Directory.systemTemp,
+      ),
+      jellyfinSettingsClientProvider.overrideWithValue(
+        _RecordingJellyfinClient(),
+      ),
+    ],
+    child: JellyFitApp(locale: locale),
+  );
 }
 
 void main() {
@@ -34,6 +53,95 @@ void main() {
     await tester.tap(find.byTooltip('Pause'));
     await tester.pump();
     expect(find.byType(SnackBar), findsNothing);
+  });
+
+  testWidgets('settings wait for preferences instead of timing out', (
+    tester,
+  ) async {
+    useMobileViewport(tester);
+    final repository = _DelayedSettingsRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(repository),
+          appSupportDirectoryProvider.overrideWithValue(
+            () async => Directory.systemTemp,
+          ),
+        ],
+        child: const JellyFitApp(),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 350));
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    repository.complete(
+      const JellyfinSettings(
+        serverUrl: 'https://music.example.com',
+        cacheLocation: '/persisted/cache',
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final cacheField = tester.widget<TextField>(
+      find.byKey(const ValueKey('cache-location')),
+    );
+    expect(cacheField.controller?.text, '/persisted/cache');
+  });
+
+  testWidgets('opening settings does not connect to Jellyfin', (tester) async {
+    useMobileViewport(tester);
+    final client = _RecordingJellyfinClient();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsRepositoryProvider.overrideWithValue(
+            _TestSettingsRepository(
+              settings: const JellyfinSettings(
+                serverUrl: 'https://jellyfin.example.com',
+                apiKey: 'secret',
+                userId: 'user-id',
+                musicLibraryId: 'music',
+                musicLibraryName: 'Music',
+                cacheLocation: '/cache',
+              ),
+            ),
+          ),
+          appSupportDirectoryProvider.overrideWithValue(
+            () async => Directory.systemTemp,
+          ),
+          jellyfinSettingsClientProvider.overrideWithValue(client),
+        ],
+        child: const JellyFitApp(),
+      ),
+    );
+
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(client.libraryRequestCount, 0);
+    expect(find.text('Could not connect to Jellyfin.'), findsNothing);
+  });
+
+  testWidgets('settings save button has a larger vertical target', (
+    tester,
+  ) async {
+    useMobileViewport(tester);
+    await tester.pumpWidget(buildApp());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    final saveButton = find.byKey(const ValueKey('save-settings'));
+    await tester.drag(
+      find.byKey(const ValueKey('settings-screen')),
+      const Offset(0, -3000),
+    );
+    await tester.pumpAndSettle();
+    expect(saveButton, findsOneWidget);
+    expect(tester.getSize(saveButton).height, greaterThanOrEqualTo(60));
   });
 
   testWidgets('header navigates between library and settings', (tester) async {
@@ -104,4 +212,42 @@ void main() {
     );
     expect(find.textContaining('Tableau de bord Jellyfin'), findsWidgets);
   });
+}
+
+class _TestSettingsRepository implements SettingsStore {
+  _TestSettingsRepository({this.settings = const JellyfinSettings()});
+
+  final JellyfinSettings settings;
+
+  @override
+  Future<JellyfinSettings> load() async => settings;
+
+  @override
+  Future<void> save(JellyfinSettings settings) async {}
+}
+
+class _DelayedSettingsRepository implements SettingsStore {
+  final _settings = Completer<JellyfinSettings>();
+
+  void complete(JellyfinSettings settings) => _settings.complete(settings);
+
+  @override
+  Future<JellyfinSettings> load() => _settings.future;
+
+  @override
+  Future<void> save(JellyfinSettings settings) async {}
+}
+
+class _RecordingJellyfinClient extends JellyfinSettingsClient {
+  _RecordingJellyfinClient() : super(dio: Dio());
+
+  int libraryRequestCount = 0;
+
+  @override
+  Future<List<JellyfinMusicLibrary>> getMusicLibraries(
+    JellyfinSettings settings,
+  ) async {
+    libraryRequestCount++;
+    return const [];
+  }
 }

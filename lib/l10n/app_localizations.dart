@@ -264,6 +264,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Avoid downloading music over a mobile connection.'**
   String get wifiOnlySyncGuidance;
+
+  /// No description provided for @saveSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Save settings'**
+  String get saveSettings;
+
+  /// No description provided for @testConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Jellyfin connection'**
+  String get testConnection;
+
+  /// No description provided for @chooseCacheLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose cache location'**
+  String get chooseCacheLocation;
+
+  /// No description provided for @requiredSetting.
+  ///
+  /// In en, this message translates to:
+  /// **'This setting is required.'**
+  String get requiredSetting;
+
+  /// No description provided for @invalidServerUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid HTTP or HTTPS server URL.'**
+  String get invalidServerUrl;
+
+  /// No description provided for @positiveTrackCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a positive whole number.'**
+  String get positiveTrackCount;
+
+  /// No description provided for @invalidSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Review the highlighted settings.'**
+  String get invalidSettings;
+
+  /// No description provided for @settingsSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get settingsSaved;
+
+  /// No description provided for @settingsSaveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save settings.'**
+  String get settingsSaveFailed;
+
+  /// No description provided for @settingsLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load settings.'**
+  String get settingsLoadFailed;
+
+  /// No description provided for @connectionSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Jellyfin connection successful.'**
+  String get connectionSuccessful;
+
+  /// No description provided for @connectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to Jellyfin.'**
+  String get connectionFailed;
 }
 
 class _AppLocalizationsDelegate
