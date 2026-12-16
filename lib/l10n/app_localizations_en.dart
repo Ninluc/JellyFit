@@ -18,8 +18,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourMusic => 'Your music';
 
   @override
-  String sampleLibraryCount(int count) {
-    return 'Sample library · $count tracks';
+  String cachedTrackCount(int count) {
+    return 'Offline cache · $count tracks';
   }
 
   @override
@@ -110,6 +110,78 @@ class AppLocalizationsEn extends AppLocalizations {
       'Avoid downloading music over a mobile connection.';
 
   @override
+  String get syncCache => 'Sync cache';
+
+  @override
+  String get loadingCachedTracks => 'Loading offline tracks…';
+
+  @override
+  String get cacheLoadFailed => 'Could not load cached tracks.';
+
+  @override
+  String get noCachedTracks =>
+      'No tracks are cached yet. Sync while online to listen offline.';
+
+  @override
+  String syncProgress(int completed, int total) {
+    return 'Synchronizing tracks: $completed of $total';
+  }
+
+  @override
+  String get syncDeferredOffline =>
+      'Sync deferred. Connect to the internet to download tracks.';
+
+  @override
+  String get syncDeferredWifi =>
+      'Sync deferred. Connect to Wi-Fi to download tracks.';
+
+  @override
+  String get syncNeedsConfiguration =>
+      'Configure and save Jellyfin settings before syncing.';
+
+  @override
+  String get syncFinished => 'Offline cache is up to date.';
+
+  @override
+  String get syncPartial =>
+      'Sync finished with some errors. Completed tracks remain available offline.';
+
+  @override
+  String get syncDownloadIssues =>
+      'Some tracks could not be downloaded. Check your server or connection and retry; completed tracks are kept.';
+
+  @override
+  String get syncStorageFailed =>
+      'The selected cache folder is unavailable or not writable. Choose a folder again in Settings; cached tracks are kept.';
+
+  @override
+  String get syncSettingsFailed =>
+      'Could not load your Jellyfin settings. Open Settings and try again.';
+
+  @override
+  String get syncServerFailed =>
+      'Could not read the music library from Jellyfin. Check the server connection and retry.';
+
+  @override
+  String get syncNetworkFailed =>
+      'Could not check the network connection. Retry synchronization.';
+
+  @override
+  String get syncFailed =>
+      'Could not synchronize the offline cache. Cached tracks are still available.';
+
+  @override
+  String get cachedPlaybackFailed =>
+      'Could not play this cached track. Check the cache folder and sync again if needed.';
+
+  @override
+  String get cacheFolderPickerFailed =>
+      'Could not open the folder picker. Check device storage access and try again.';
+
+  @override
+  String get play => 'Play';
+
+  @override
   String get saveSettings => 'Save settings';
 
   @override
@@ -144,4 +216,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get connectionFailed => 'Could not connect to Jellyfin.';
+
+  @override
+  String get audioMuse => 'AudioMuse-AI (optional BPM fallback)';
+
+  @override
+  String get audioMuseServer => 'AudioMuse server';
+
+  @override
+  String get audioMuseServerGuidance =>
+      'Enter the base address of your AudioMuse-AI server.';
+
+  @override
+  String get audioMuseUsername => 'AudioMuse username';
+
+  @override
+  String get audioMusePassword => 'AudioMuse password';
+
+  @override
+  String get audioMuseCredentialsGuidance =>
+      'Optional when your AudioMuse server does not require sign-in. Credentials are stored securely.';
+
+  @override
+  String get testAudioMuseConnection => 'Test AudioMuse connection';
+
+  @override
+  String get audioMuseConnectionSuccessful =>
+      'AudioMuse connection successful.';
+
+  @override
+  String get audioMuseConnectionFailed =>
+      'Could not connect to AudioMuse. Check the server and sign-in details.';
+
+  @override
+  String get syncAudioMuseFailed =>
+      'AudioMuse BPM metadata was unavailable. Jellyfin tracks still synced; tracks without Jellyfin BPM may remain unmatched.';
 }

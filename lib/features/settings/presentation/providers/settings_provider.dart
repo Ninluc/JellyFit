@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../data/jellyfin_settings_client.dart';
+import '../../data/audiomuse_settings_client.dart';
 import '../../data/settings_repository.dart';
 import '../../domain/jellyfin_settings.dart';
 
@@ -13,6 +14,12 @@ final settingsRepositoryProvider = Provider<SettingsStore>((ref) {
 
 final jellyfinSettingsClientProvider = Provider<JellyfinSettingsClient>((ref) {
   return JellyfinSettingsClient();
+});
+
+final audioMuseSettingsClientProvider = Provider<AudioMuseSettingsClient>((
+  ref,
+) {
+  return AudioMuseSettingsClient();
 });
 
 final appSupportDirectoryProvider = Provider<Future<Directory> Function()>(
@@ -89,8 +96,27 @@ class SettingsNotifier extends AsyncNotifier<SettingsState> {
         serverUrl: JellyfinSettingsValidator.normalizeServerUrl(
           normalized.serverUrl,
         ),
+        audioMuse: AudioMuseSettings(
+          serverUrl: normalized.audioMuse.serverUrl.trim().isEmpty
+              ? ''
+              : JellyfinSettingsValidator.normalizeServerUrl(
+                  normalized.audioMuse.serverUrl,
+                ),
+          username: normalized.audioMuse.username,
+          password: normalized.audioMuse.password,
+        ),
       );
-      errors.clear();
+    } else if (errors.isEmpty &&
+        normalized.audioMuse.serverUrl.trim().isNotEmpty) {
+      normalized = normalized.copyWith(
+        audioMuse: AudioMuseSettings(
+          serverUrl: JellyfinSettingsValidator.normalizeServerUrl(
+            normalized.audioMuse.serverUrl,
+          ),
+          username: normalized.audioMuse.username,
+          password: normalized.audioMuse.password,
+        ),
+      );
     }
 
     final current = state.value;
@@ -196,6 +222,50 @@ class SettingsNotifier extends AsyncNotifier<SettingsState> {
       if (failed != null) {
         state = AsyncData(
           failed.copyWith(isTesting: false, message: 'connectionFailed'),
+        );
+      }
+      return false;
+    }
+  }
+
+  Future<bool> testAudioMuseConnection(AudioMuseSettings settings) async {
+    final errors = JellyfinSettingsValidator.validateAudioMuse(settings);
+    if (settings.serverUrl.trim().isEmpty) {
+      errors[SettingsField.audioMuseServerUrl] = 'required';
+    }
+
+    final current = state.value;
+    if (current == null) return false;
+    if (errors.isNotEmpty) {
+      state = AsyncData(
+        current.copyWith(validationErrors: errors, message: 'invalidSettings'),
+      );
+      return false;
+    }
+
+    state = AsyncData(
+      current.copyWith(isTesting: true, validationErrors: {}, message: null),
+    );
+    try {
+      await ref.read(audioMuseSettingsClientProvider).testConnection(settings);
+      final tested = state.value;
+      if (tested != null) {
+        state = AsyncData(
+          tested.copyWith(
+            isTesting: false,
+            message: 'audioMuseConnectionSuccessful',
+          ),
+        );
+      }
+      return true;
+    } catch (_) {
+      final failed = state.value;
+      if (failed != null) {
+        state = AsyncData(
+          failed.copyWith(
+            isTesting: false,
+            message: 'audioMuseConnectionFailed',
+          ),
         );
       }
       return false;

@@ -5,8 +5,10 @@ import '../../../../app/app_screen.dart';
 import '../../../../app/providers/app_screen_provider.dart';
 import '../../../../app/providers/selected_song_provider.dart';
 import '../../../../core/domain/models/song.dart';
+import '../../../../features/cache/domain/cache_sync_service.dart';
+import '../../../../features/cache/presentation/providers/cache_provider.dart';
+import '../../../../features/player/presentation/providers/offline_audio_player_provider.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../data/sample_songs.dart';
 
 class TrackListScreen extends ConsumerWidget {
   const TrackListScreen({super.key});
@@ -15,6 +17,8 @@ class TrackListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final localizations = AppLocalizations.of(context)!;
+    final cachedSongs = ref.watch(cachedSongsProvider);
+    final sync = ref.watch(cacheSyncProvider);
 
     return ListView(
       key: const ValueKey('track-list-screen'),
@@ -27,25 +31,160 @@ class TrackListScreen extends ConsumerWidget {
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 4),
-        Text(
-          localizations.sampleLibraryCount(sampleSongs.length),
-          style: Theme.of(
-            context,
-          ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const SizedBox(height: 16),
-        for (final (index, song) in sampleSongs.indexed) ...[
-          _SongTile(
-            song: song,
-            index: index,
-            onTap: () {
-              ref.read(selectedSongProvider.notifier).select(song);
-              ref.read(appScreenProvider.notifier).show(AppScreen.nowPlaying);
-            },
+        cachedSongs.when(
+          loading: () => Text(localizations.loadingCachedTracks),
+          error: (error, stackTrace) => Text(
+            localizations.cacheLoadFailed,
+            style: TextStyle(color: colors.error),
           ),
-          const SizedBox(height: 8),
+          data: (songs) => Text(
+            localizations.cachedTrackCount(songs.length),
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          key: const ValueKey('sync-cache'),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+          onPressed: sync.status == CacheSyncStatus.running
+              ? null
+              : () => ref.read(cacheSyncProvider.notifier).synchronize(),
+          icon: sync.status == CacheSyncStatus.running
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.sync_rounded),
+          label: Text(localizations.syncCache),
+        ),
+        const SizedBox(height: 10),
+        if (sync.status != CacheSyncStatus.idle) ...[
+          _SyncStatus(sync: sync),
+          const SizedBox(height: 12),
         ],
+        cachedSongs.when(
+          loading: () => const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          ),
+          error: (error, stackTrace) => Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(
+              localizations.cacheLoadFailed,
+              style: TextStyle(color: colors.error),
+            ),
+          ),
+          data: (songs) {
+            if (songs.isEmpty) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 28),
+                child: Text(
+                  localizations.noCachedTracks,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              );
+            }
+            return Column(
+              children: [
+                for (final (index, song) in songs.indexed) ...[
+                  _SongTile(
+                    song: song,
+                    index: index,
+                    onTap: () async {
+                      ref.read(selectedSongProvider.notifier).select(song);
+                      ref
+                          .read(appScreenProvider.notifier)
+                          .show(AppScreen.nowPlaying);
+                      if (song.isCached) {
+                        try {
+                          await ref.read(offlineAudioPlayerProvider).play(song);
+                        } catch (_) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  localizations.cachedPlaybackFailed,
+                                ),
+                              ),
+                            );
+                          }
+                        }
+                      }
+                    },
+                  ),
+                  if (index != songs.length - 1) const SizedBox(height: 8),
+                ],
+              ],
+            );
+          },
+        ),
       ],
+    );
+  }
+}
+
+class _SyncStatus extends StatelessWidget {
+  const _SyncStatus({required this.sync});
+
+  final CacheSyncResult sync;
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
+    final message = switch (sync.status) {
+      CacheSyncStatus.idle => '',
+      CacheSyncStatus.running => localizations.syncProgress(
+        sync.completed,
+        sync.total,
+      ),
+      CacheSyncStatus.deferredOffline => localizations.syncDeferredOffline,
+      CacheSyncStatus.deferredWifi => localizations.syncDeferredWifi,
+      CacheSyncStatus.configurationRequired =>
+        localizations.syncNeedsConfiguration,
+      CacheSyncStatus.succeeded => localizations.syncFinished,
+      CacheSyncStatus.partialFailure => switch (sync.errorCode) {
+        'storage' => localizations.syncStorageFailed,
+        'download' => localizations.syncDownloadIssues,
+        'audiomuse' => localizations.syncAudioMuseFailed,
+        _ => localizations.syncPartial,
+      },
+      CacheSyncStatus.failed => switch (sync.errorCode) {
+        'settings' => localizations.syncSettingsFailed,
+        'server' => localizations.syncServerFailed,
+        'network' => localizations.syncNetworkFailed,
+        'cache' || 'storage' => localizations.syncStorageFailed,
+        _ => localizations.syncFailed,
+      },
+    };
+
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            message,
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: sync.status == CacheSyncStatus.failed
+                  ? colors.error
+                  : colors.onSurfaceVariant,
+            ),
+          ),
+          if (sync.status == CacheSyncStatus.running) ...[
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: sync.total == 0 ? null : sync.completed / sync.total,
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

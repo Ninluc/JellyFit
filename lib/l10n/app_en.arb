@@ -9,9 +9,9 @@
     "description": "Tooltip for the button that opens settings."
   },
   "yourMusic": "Your music",
-  "sampleLibraryCount": "Sample library · {count} tracks",
-  "@sampleLibraryCount": {
-    "description": "Indicates the visible track list contains static sample data.",
+  "cachedTrackCount": "Offline cache · {count} tracks",
+  "@cachedTrackCount": {
+    "description": "Number of completed tracks currently available offline.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -63,6 +63,35 @@
   "maximumCachedTracksGuidance": "Set the maximum number of tracks to keep on this device.",
   "wifiOnlySync": "Wi-Fi only sync",
   "wifiOnlySyncGuidance": "Avoid downloading music over a mobile connection.",
+  "syncCache": "Sync cache",
+  "loadingCachedTracks": "Loading offline tracks…",
+  "cacheLoadFailed": "Could not load cached tracks.",
+  "noCachedTracks": "No tracks are cached yet. Sync while online to listen offline.",
+  "syncProgress": "Synchronizing tracks: {completed} of {total}",
+  "@syncProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDeferredOffline": "Sync deferred. Connect to the internet to download tracks.",
+  "syncDeferredWifi": "Sync deferred. Connect to Wi-Fi to download tracks.",
+  "syncNeedsConfiguration": "Configure and save Jellyfin settings before syncing.",
+  "syncFinished": "Offline cache is up to date.",
+  "syncPartial": "Sync finished with some errors. Completed tracks remain available offline.",
+  "syncDownloadIssues": "Some tracks could not be downloaded. Check your server or connection and retry; completed tracks are kept.",
+  "syncStorageFailed": "The selected cache folder is unavailable or not writable. Choose a folder again in Settings; cached tracks are kept.",
+  "syncSettingsFailed": "Could not load your Jellyfin settings. Open Settings and try again.",
+  "syncServerFailed": "Could not read the music library from Jellyfin. Check the server connection and retry.",
+  "syncNetworkFailed": "Could not check the network connection. Retry synchronization.",
+  "syncFailed": "Could not synchronize the offline cache. Cached tracks are still available.",
+  "cachedPlaybackFailed": "Could not play this cached track. Check the cache folder and sync again if needed.",
+  "cacheFolderPickerFailed": "Could not open the folder picker. Check device storage access and try again.",
+  "play": "Play",
   "saveSettings": "Save settings",
   "testConnection": "Test Jellyfin connection",
   "chooseCacheLocation": "Choose cache location",
@@ -74,5 +103,15 @@
   "settingsSaveFailed": "Could not save settings.",
   "settingsLoadFailed": "Could not load settings.",
   "connectionSuccessful": "Jellyfin connection successful.",
-  "connectionFailed": "Could not connect to Jellyfin."
+  "connectionFailed": "Could not connect to Jellyfin.",
+  "audioMuse": "AudioMuse-AI (optional BPM fallback)",
+  "audioMuseServer": "AudioMuse server",
+  "audioMuseServerGuidance": "Enter the base address of your AudioMuse-AI server.",
+  "audioMuseUsername": "AudioMuse username",
+  "audioMusePassword": "AudioMuse password",
+  "audioMuseCredentialsGuidance": "Optional when your AudioMuse server does not require sign-in. Credentials are stored securely.",
+  "testAudioMuseConnection": "Test AudioMuse connection",
+  "audioMuseConnectionSuccessful": "AudioMuse connection successful.",
+  "audioMuseConnectionFailed": "Could not connect to AudioMuse. Check the server and sign-in details.",
+  "syncAudioMuseFailed": "AudioMuse BPM metadata was unavailable. Jellyfin tracks still synced; tracks without Jellyfin BPM may remain unmatched."
 }

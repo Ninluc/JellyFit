@@ -2,18 +2,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../features/library/presentation/screens/track_list_screen.dart';
+import '../features/cache/presentation/providers/cache_provider.dart';
 import '../features/player/presentation/screens/now_playing_screen.dart';
 import '../features/player/presentation/widgets/mini_player.dart';
 import '../features/settings/presentation/screens/settings_screen.dart';
+import '../features/settings/presentation/providers/settings_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'app_screen.dart';
 import 'providers/app_screen_provider.dart';
 
-class AppShell extends ConsumerWidget {
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncAtStartup());
+  }
+
+  Future<void> _syncAtStartup() async {
+    try {
+      await ref.read(settingsProvider.future);
+    } catch (_) {
+      if (mounted) {
+        ref.read(cacheSyncProvider.notifier).reportSettingsFailure();
+      }
+      return;
+    }
+    if (mounted) {
+      await ref.read(cacheSyncProvider.notifier).synchronize();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final screen = ref.watch(appScreenProvider);
     final localizations = AppLocalizations.of(context)!;
     final reducedMotion = MediaQuery.disableAnimationsOf(context);

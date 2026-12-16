@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../app/providers/selected_song_provider.dart';
 import '../../../../core/domain/models/song.dart';
+import '../providers/offline_audio_player_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class MiniPlayer extends ConsumerWidget {
@@ -48,7 +49,19 @@ class MiniPlayer extends ConsumerWidget {
               height: 88,
               child: IconButton.filled(
                 tooltip: localizations.pause,
-                onPressed: () {},
+                onPressed: () async {
+                  try {
+                    await ref.read(offlineAudioPlayerProvider).pause();
+                  } catch (_) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(localizations.cachedPlaybackFailed),
+                        ),
+                      );
+                    }
+                  }
+                },
                 icon: const Icon(Icons.pause_rounded, size: 46),
                 style: IconButton.styleFrom(
                   shape: RoundedRectangleBorder(
