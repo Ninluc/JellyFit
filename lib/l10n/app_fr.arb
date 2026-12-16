@@ -3,8 +3,8 @@
   "libraryNavigation": "Bibliothèque musicale",
   "settingsNavigation": "Paramètres",
   "yourMusic": "Votre musique",
-  "sampleLibraryCount": "Bibliothèque d’exemple · {count} titres",
-  "@sampleLibraryCount": {
+  "cachedTrackCount": "Cache hors ligne · {count} titres",
+  "@cachedTrackCount": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -54,6 +54,35 @@
   "maximumCachedTracksGuidance": "Définissez le nombre maximal de titres conservés sur cet appareil.",
   "wifiOnlySync": "Synchronisation en Wi-Fi uniquement",
   "wifiOnlySyncGuidance": "Évitez de télécharger de la musique via le réseau mobile.",
+  "syncCache": "Synchroniser le cache",
+  "loadingCachedTracks": "Chargement des titres hors ligne…",
+  "cacheLoadFailed": "Impossible de charger les titres en cache.",
+  "noCachedTracks": "Aucun titre n’est encore en cache. Synchronisez-vous en ligne pour écouter hors ligne.",
+  "syncProgress": "Synchronisation des titres : {completed} sur {total}",
+  "@syncProgress": {
+    "placeholders": {
+      "completed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "syncDeferredOffline": "Synchronisation reportée. Connectez-vous à Internet pour télécharger des titres.",
+  "syncDeferredWifi": "Synchronisation reportée. Connectez-vous au Wi-Fi pour télécharger des titres.",
+  "syncNeedsConfiguration": "Configurez et enregistrez Jellyfin avant la synchronisation.",
+  "syncFinished": "Le cache hors ligne est à jour.",
+  "syncPartial": "Synchronisation terminée avec des erreurs. Les titres téléchargés restent disponibles hors ligne.",
+  "syncDownloadIssues": "Certains titres n’ont pas pu être téléchargés. Vérifiez le serveur ou la connexion, puis réessayez ; les titres terminés sont conservés.",
+  "syncStorageFailed": "L’emplacement du cache est indisponible ou en lecture seule. Choisissez à nouveau un dossier dans les paramètres ; les titres en cache sont conservés.",
+  "syncSettingsFailed": "Impossible de charger les paramètres Jellyfin. Ouvrez les paramètres et réessayez.",
+  "syncServerFailed": "Impossible de lire la bibliothèque musicale depuis Jellyfin. Vérifiez la connexion au serveur, puis réessayez.",
+  "syncNetworkFailed": "Impossible de vérifier la connexion réseau. Réessayez la synchronisation.",
+  "syncFailed": "Impossible de synchroniser le cache hors ligne. Les titres en cache restent disponibles.",
+  "cachedPlaybackFailed": "Impossible de lire ce titre en cache. Vérifiez le dossier du cache et relancez la synchronisation si nécessaire.",
+  "cacheFolderPickerFailed": "Impossible d’ouvrir le sélecteur de dossier. Vérifiez l’accès au stockage de l’appareil, puis réessayez.",
+  "play": "Lire",
   "saveSettings": "Enregistrer les paramètres",
   "testConnection": "Tester la connexion à Jellyfin",
   "chooseCacheLocation": "Choisir l’emplacement du cache",
@@ -65,5 +94,15 @@
   "settingsSaveFailed": "Impossible d’enregistrer les paramètres.",
   "settingsLoadFailed": "Impossible de charger les paramètres.",
   "connectionSuccessful": "Connexion à Jellyfin réussie.",
-  "connectionFailed": "Impossible de se connecter à Jellyfin."
+  "connectionFailed": "Impossible de se connecter à Jellyfin.",
+  "audioMuse": "AudioMuse-AI (solution BPM facultative)",
+  "audioMuseServer": "Serveur AudioMuse",
+  "audioMuseServerGuidance": "Saisissez l’adresse de base de votre serveur AudioMuse-AI.",
+  "audioMuseUsername": "Nom d’utilisateur AudioMuse",
+  "audioMusePassword": "Mot de passe AudioMuse",
+  "audioMuseCredentialsGuidance": "Facultatif si votre serveur AudioMuse ne demande pas de connexion. Les identifiants sont stockés de manière sécurisée.",
+  "testAudioMuseConnection": "Tester la connexion à AudioMuse",
+  "audioMuseConnectionSuccessful": "Connexion à AudioMuse réussie.",
+  "audioMuseConnectionFailed": "Impossible de se connecter à AudioMuse. Vérifiez le serveur et les identifiants.",
+  "syncAudioMuseFailed": "Les BPM AudioMuse sont indisponibles. Les titres Jellyfin ont été synchronisés ; certains titres sans BPM Jellyfin peuvent rester sans correspondance."
 }

@@ -1,6 +1,8 @@
+import 'package:android_file_picker/android_file_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/jellyfin_settings.dart';
@@ -17,6 +19,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _serverController = TextEditingController();
   final _apiKeyController = TextEditingController();
   final _userIdController = TextEditingController();
+  final _audioMuseServerController = TextEditingController();
+  final _audioMuseUsernameController = TextEditingController();
+  final _audioMusePasswordController = TextEditingController();
   final _cacheController = TextEditingController();
   final _maxTracksController = TextEditingController();
   bool _initialized = false;
@@ -29,6 +34,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _serverController.dispose();
     _apiKeyController.dispose();
     _userIdController.dispose();
+    _audioMuseServerController.dispose();
+    _audioMuseUsernameController.dispose();
+    _audioMusePasswordController.dispose();
     _cacheController.dispose();
     _maxTracksController.dispose();
     super.dispose();
@@ -44,19 +52,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       cacheLocation: _cacheController.text.trim(),
       maximumCachedTracks: int.tryParse(_maxTracksController.text.trim()) ?? 0,
       wifiOnlySync: _wifiOnly,
+      audioMuse: AudioMuseSettings(
+        serverUrl: _audioMuseServerController.text.trim(),
+        username: _audioMuseUsernameController.text.trim(),
+        password: _audioMusePasswordController.text,
+      ),
     );
   }
 
   Future<void> _pickCacheDirectory() async {
-    final selected = await FilePicker.pickDirectory(
-      dialogTitle: 'Cache location',
-    );
-    if (selected != null) {
-      setState(() {
-        _cacheController.text = selected.scheme == 'file'
-            ? selected.toFilePath()
-            : selected.toString();
-      });
+    try {
+      final selected = await FilePicker.pickDirectory(
+        dialogTitle: AppLocalizations.of(context)!.chooseCacheLocation,
+        androidOptions: const FilePickerAndroidOptions(
+          safOptions: AndroidSAFOptions(
+            grant: AndroidSAFGrant.lifetime,
+            accessMode: AndroidSAFAccessMode.readWrite,
+            persistGrant: true,
+            copyToCache: false,
+          ),
+        ),
+      );
+      if (selected != null && mounted) {
+        setState(() {
+          _cacheController.text = selected.scheme == 'file'
+              ? selected.toFilePath()
+              : selected.toString();
+        });
+      }
+    } on PlatformException {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.cacheFolderPickerFailed,
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -81,6 +114,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       'settingsSaveFailed' => localizations.settingsSaveFailed,
       'connectionSuccessful' => localizations.connectionSuccessful,
       'connectionFailed' => localizations.connectionFailed,
+      'audioMuseConnectionSuccessful' =>
+        localizations.audioMuseConnectionSuccessful,
+      'audioMuseConnectionFailed' => localizations.audioMuseConnectionFailed,
       _ => '',
     };
   }
@@ -100,6 +136,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _serverController.text = settings.serverUrl;
           _apiKeyController.text = settings.apiKey;
           _userIdController.text = settings.userId;
+          _audioMuseServerController.text = settings.audioMuse.serverUrl;
+          _audioMuseUsernameController.text = settings.audioMuse.username;
+          _audioMusePasswordController.text = settings.audioMuse.password;
           _cacheController.text = settings.cacheLocation;
           _maxTracksController.text = settings.maximumCachedTracks.toString();
           _wifiOnly = settings.wifiOnlySync;
@@ -259,6 +298,109 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     )
                   : const Icon(Icons.link_rounded),
               label: Text(localizations.testConnection),
+            ),
+            const SizedBox(height: 28),
+            Text(
+              localizations.audioMuse,
+              style: Theme.of(
+                context,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              key: const ValueKey('audiomuse-server-url'),
+              controller: _audioMuseServerController,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: localizations.audioMuseServer,
+                hintText: 'https://audiomuse.example.com',
+                helperText: localizations.audioMuseServerGuidance,
+                errorText:
+                    _validationText(
+                      localizations,
+                      errors,
+                      SettingsField.audioMuseServerUrl,
+                    ).isEmpty
+                    ? null
+                    : _validationText(
+                        localizations,
+                        errors,
+                        SettingsField.audioMuseServerUrl,
+                      ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const ValueKey('audiomuse-username'),
+              controller: _audioMuseUsernameController,
+              autofillHints: const [AutofillHints.username],
+              decoration: InputDecoration(
+                labelText: localizations.audioMuseUsername,
+                helperText: localizations.audioMuseCredentialsGuidance,
+                errorText:
+                    _validationText(
+                      localizations,
+                      errors,
+                      SettingsField.audioMuseUsername,
+                    ).isEmpty
+                    ? null
+                    : _validationText(
+                        localizations,
+                        errors,
+                        SettingsField.audioMuseUsername,
+                      ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              key: const ValueKey('audiomuse-password'),
+              controller: _audioMusePasswordController,
+              obscureText: true,
+              enableSuggestions: false,
+              autocorrect: false,
+              autofillHints: const [AutofillHints.password],
+              decoration: InputDecoration(
+                labelText: localizations.audioMusePassword,
+                helperText: localizations.audioMuseCredentialsGuidance,
+                errorText:
+                    _validationText(
+                      localizations,
+                      errors,
+                      SettingsField.audioMusePassword,
+                    ).isEmpty
+                    ? null
+                    : _validationText(
+                        localizations,
+                        errors,
+                        SettingsField.audioMusePassword,
+                      ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const ValueKey('test-audiomuse-connection'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: settingsState.isTesting
+                  ? null
+                  : () => ref
+                        .read(settingsProvider.notifier)
+                        .testAudioMuseConnection(
+                          AudioMuseSettings(
+                            serverUrl: _audioMuseServerController.text.trim(),
+                            username: _audioMuseUsernameController.text.trim(),
+                            password: _audioMusePasswordController.text,
+                          ),
+                        ),
+              icon: settingsState.isTesting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.link_rounded),
+              label: Text(localizations.testAudioMuseConnection),
             ),
             const SizedBox(height: 28),
             Text(

@@ -36,10 +36,7 @@ void main() {
       expect(errors[SettingsField.userId], 'required');
       expect(errors[SettingsField.musicLibrary], 'required');
       expect(errors[SettingsField.cacheLocation], 'required');
-      expect(
-        errors[SettingsField.maximumCachedTracks],
-        'positiveInteger',
-      );
+      expect(errors[SettingsField.maximumCachedTracks], 'positiveInteger');
     });
 
     test('rejects URLs with embedded credentials', () {
@@ -57,5 +54,35 @@ void main() {
         'invalidUrl',
       );
     });
+
+    test(
+      'AudioMuse is optional but requires a complete valid configuration',
+      () {
+        expect(
+          JellyfinSettingsValidator.validateAudioMuse(
+            const AudioMuseSettings(),
+          ),
+          isEmpty,
+        );
+        expect(
+          JellyfinSettingsValidator.validateAudioMuse(
+            const AudioMuseSettings(
+              serverUrl: 'ftp://invalid.example.com',
+              username: 'user',
+            ),
+          ),
+          {
+            SettingsField.audioMuseServerUrl: 'invalidUrl',
+            SettingsField.audioMusePassword: 'required',
+          },
+        );
+        expect(
+          JellyfinSettingsValidator.validateAudioMuse(
+            const AudioMuseSettings(password: 'password'),
+          )[SettingsField.audioMuseServerUrl],
+          'required',
+        );
+      },
+    );
   });
 }

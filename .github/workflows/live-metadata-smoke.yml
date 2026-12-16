@@ -1,0 +1,54 @@
+name: Live metadata smoke test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-metadata:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.38.1
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Create temporary live-test config
+        env:
+          JELLYFIT_LIVE_TEST_CONFIG: ${{ secrets.JELLYFIT_LIVE_TEST_CONFIG }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          raw = os.environ.get("JELLYFIT_LIVE_TEST_CONFIG", "")
+          if not raw:
+              raise SystemExit("Required live-test secret is not configured.")
+          try:
+              json.loads(raw)
+          except json.JSONDecodeError:
+              raise SystemExit("Live-test secret must contain valid JSON.")
+          target = Path(".secrets/jellyfit-live-test.json")
+          target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+          target.write_text(raw, encoding="utf-8")
+          target.chmod(0o600)
+          PY
+
+      - name: Run read-only metadata smoke test
+        run: flutter test test/audiomuse_live_smoke_test.dart --reporter compact
+
+      - name: Remove temporary live-test config
+        if: always()
+        run: rm -f .secrets/jellyfit-live-test.json

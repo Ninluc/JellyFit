@@ -5,6 +5,21 @@ enum SettingsField {
   musicLibrary,
   cacheLocation,
   maximumCachedTracks,
+  audioMuseServerUrl,
+  audioMuseUsername,
+  audioMusePassword,
+}
+
+class AudioMuseSettings {
+  const AudioMuseSettings({
+    this.serverUrl = '',
+    this.username = '',
+    this.password = '',
+  });
+
+  final String serverUrl;
+  final String username;
+  final String password;
 }
 
 class JellyfinMusicLibrary {
@@ -24,6 +39,7 @@ class JellyfinSettings {
     this.cacheLocation = '',
     this.maximumCachedTracks = 500,
     this.wifiOnlySync = true,
+    this.audioMuse = const AudioMuseSettings(),
   });
 
   final String serverUrl;
@@ -34,6 +50,7 @@ class JellyfinSettings {
   final String cacheLocation;
   final int maximumCachedTracks;
   final bool wifiOnlySync;
+  final AudioMuseSettings audioMuse;
 
   JellyfinSettings copyWith({
     String? serverUrl,
@@ -44,6 +61,7 @@ class JellyfinSettings {
     String? cacheLocation,
     int? maximumCachedTracks,
     bool? wifiOnlySync,
+    AudioMuseSettings? audioMuse,
   }) {
     return JellyfinSettings(
       serverUrl: serverUrl ?? this.serverUrl,
@@ -54,6 +72,7 @@ class JellyfinSettings {
       cacheLocation: cacheLocation ?? this.cacheLocation,
       maximumCachedTracks: maximumCachedTracks ?? this.maximumCachedTracks,
       wifiOnlySync: wifiOnlySync ?? this.wifiOnlySync,
+      audioMuse: audioMuse ?? this.audioMuse,
     );
   }
 }
@@ -88,6 +107,36 @@ class JellyfinSettingsValidator {
       errors[SettingsField.maximumCachedTracks] = 'positiveInteger';
     }
 
+    errors.addAll(validateAudioMuse(settings.audioMuse));
+    return errors;
+  }
+
+  static Map<SettingsField, String> validateAudioMuse(
+    AudioMuseSettings settings,
+  ) {
+    final errors = <SettingsField, String>{};
+    final serverUrl = settings.serverUrl.trim();
+    if (serverUrl.isNotEmpty) {
+      final uri = Uri.tryParse(serverUrl);
+      if (uri == null ||
+          (uri.scheme != 'http' && uri.scheme != 'https') ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty) {
+        errors[SettingsField.audioMuseServerUrl] = 'invalidUrl';
+      }
+    } else if (settings.username.trim().isNotEmpty ||
+        settings.password.isNotEmpty) {
+      errors[SettingsField.audioMuseServerUrl] = 'required';
+    }
+
+    if (settings.username.trim().isEmpty != settings.password.isEmpty) {
+      if (settings.username.trim().isEmpty) {
+        errors[SettingsField.audioMuseUsername] = 'required';
+      }
+      if (settings.password.isEmpty) {
+        errors[SettingsField.audioMusePassword] = 'required';
+      }
+    }
     return errors;
   }
 

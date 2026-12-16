@@ -18,8 +18,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get yourMusic => 'Votre musique';
 
   @override
-  String sampleLibraryCount(int count) {
-    return 'Bibliothèque d’exemple · $count titres';
+  String cachedTrackCount(int count) {
+    return 'Cache hors ligne · $count titres';
   }
 
   @override
@@ -110,6 +110,78 @@ class AppLocalizationsFr extends AppLocalizations {
       'Évitez de télécharger de la musique via le réseau mobile.';
 
   @override
+  String get syncCache => 'Synchroniser le cache';
+
+  @override
+  String get loadingCachedTracks => 'Chargement des titres hors ligne…';
+
+  @override
+  String get cacheLoadFailed => 'Impossible de charger les titres en cache.';
+
+  @override
+  String get noCachedTracks =>
+      'Aucun titre n’est encore en cache. Synchronisez-vous en ligne pour écouter hors ligne.';
+
+  @override
+  String syncProgress(int completed, int total) {
+    return 'Synchronisation des titres : $completed sur $total';
+  }
+
+  @override
+  String get syncDeferredOffline =>
+      'Synchronisation reportée. Connectez-vous à Internet pour télécharger des titres.';
+
+  @override
+  String get syncDeferredWifi =>
+      'Synchronisation reportée. Connectez-vous au Wi-Fi pour télécharger des titres.';
+
+  @override
+  String get syncNeedsConfiguration =>
+      'Configurez et enregistrez Jellyfin avant la synchronisation.';
+
+  @override
+  String get syncFinished => 'Le cache hors ligne est à jour.';
+
+  @override
+  String get syncPartial =>
+      'Synchronisation terminée avec des erreurs. Les titres téléchargés restent disponibles hors ligne.';
+
+  @override
+  String get syncDownloadIssues =>
+      'Certains titres n’ont pas pu être téléchargés. Vérifiez le serveur ou la connexion, puis réessayez ; les titres terminés sont conservés.';
+
+  @override
+  String get syncStorageFailed =>
+      'L’emplacement du cache est indisponible ou en lecture seule. Choisissez à nouveau un dossier dans les paramètres ; les titres en cache sont conservés.';
+
+  @override
+  String get syncSettingsFailed =>
+      'Impossible de charger les paramètres Jellyfin. Ouvrez les paramètres et réessayez.';
+
+  @override
+  String get syncServerFailed =>
+      'Impossible de lire la bibliothèque musicale depuis Jellyfin. Vérifiez la connexion au serveur, puis réessayez.';
+
+  @override
+  String get syncNetworkFailed =>
+      'Impossible de vérifier la connexion réseau. Réessayez la synchronisation.';
+
+  @override
+  String get syncFailed =>
+      'Impossible de synchroniser le cache hors ligne. Les titres en cache restent disponibles.';
+
+  @override
+  String get cachedPlaybackFailed =>
+      'Impossible de lire ce titre en cache. Vérifiez le dossier du cache et relancez la synchronisation si nécessaire.';
+
+  @override
+  String get cacheFolderPickerFailed =>
+      'Impossible d’ouvrir le sélecteur de dossier. Vérifiez l’accès au stockage de l’appareil, puis réessayez.';
+
+  @override
+  String get play => 'Lire';
+
+  @override
   String get saveSettings => 'Enregistrer les paramètres';
 
   @override
@@ -145,4 +217,38 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get connectionFailed => 'Impossible de se connecter à Jellyfin.';
+
+  @override
+  String get audioMuse => 'AudioMuse-AI (solution BPM facultative)';
+
+  @override
+  String get audioMuseServer => 'Serveur AudioMuse';
+
+  @override
+  String get audioMuseServerGuidance =>
+      'Saisissez l’adresse de base de votre serveur AudioMuse-AI.';
+
+  @override
+  String get audioMuseUsername => 'Nom d’utilisateur AudioMuse';
+
+  @override
+  String get audioMusePassword => 'Mot de passe AudioMuse';
+
+  @override
+  String get audioMuseCredentialsGuidance =>
+      'Facultatif si votre serveur AudioMuse ne demande pas de connexion. Les identifiants sont stockés de manière sécurisée.';
+
+  @override
+  String get testAudioMuseConnection => 'Tester la connexion à AudioMuse';
+
+  @override
+  String get audioMuseConnectionSuccessful => 'Connexion à AudioMuse réussie.';
+
+  @override
+  String get audioMuseConnectionFailed =>
+      'Impossible de se connecter à AudioMuse. Vérifiez le serveur et les identifiants.';
+
+  @override
+  String get syncAudioMuseFailed =>
+      'Les BPM AudioMuse sont indisponibles. Les titres Jellyfin ont été synchronisés ; certains titres sans BPM Jellyfin peuvent rester sans correspondance.';
 }

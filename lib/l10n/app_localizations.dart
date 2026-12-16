@@ -116,11 +116,11 @@ abstract class AppLocalizations {
   /// **'Your music'**
   String get yourMusic;
 
-  /// Indicates the visible track list contains static sample data.
+  /// Number of completed tracks currently available offline.
   ///
   /// In en, this message translates to:
-  /// **'Sample library · {count} tracks'**
-  String sampleLibraryCount(int count);
+  /// **'Offline cache · {count} tracks'**
+  String cachedTrackCount(int count);
 
   /// Accessible track description.
   ///
@@ -265,6 +265,120 @@ abstract class AppLocalizations {
   /// **'Avoid downloading music over a mobile connection.'**
   String get wifiOnlySyncGuidance;
 
+  /// No description provided for @syncCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync cache'**
+  String get syncCache;
+
+  /// No description provided for @loadingCachedTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading offline tracks…'**
+  String get loadingCachedTracks;
+
+  /// No description provided for @cacheLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load cached tracks.'**
+  String get cacheLoadFailed;
+
+  /// No description provided for @noCachedTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks are cached yet. Sync while online to listen offline.'**
+  String get noCachedTracks;
+
+  /// No description provided for @syncProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Synchronizing tracks: {completed} of {total}'**
+  String syncProgress(int completed, int total);
+
+  /// No description provided for @syncDeferredOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync deferred. Connect to the internet to download tracks.'**
+  String get syncDeferredOffline;
+
+  /// No description provided for @syncDeferredWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync deferred. Connect to Wi-Fi to download tracks.'**
+  String get syncDeferredWifi;
+
+  /// No description provided for @syncNeedsConfiguration.
+  ///
+  /// In en, this message translates to:
+  /// **'Configure and save Jellyfin settings before syncing.'**
+  String get syncNeedsConfiguration;
+
+  /// No description provided for @syncFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline cache is up to date.'**
+  String get syncFinished;
+
+  /// No description provided for @syncPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync finished with some errors. Completed tracks remain available offline.'**
+  String get syncPartial;
+
+  /// No description provided for @syncDownloadIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Some tracks could not be downloaded. Check your server or connection and retry; completed tracks are kept.'**
+  String get syncDownloadIssues;
+
+  /// No description provided for @syncStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected cache folder is unavailable or not writable. Choose a folder again in Settings; cached tracks are kept.'**
+  String get syncStorageFailed;
+
+  /// No description provided for @syncSettingsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your Jellyfin settings. Open Settings and try again.'**
+  String get syncSettingsFailed;
+
+  /// No description provided for @syncServerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the music library from Jellyfin. Check the server connection and retry.'**
+  String get syncServerFailed;
+
+  /// No description provided for @syncNetworkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the network connection. Retry synchronization.'**
+  String get syncNetworkFailed;
+
+  /// No description provided for @syncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not synchronize the offline cache. Cached tracks are still available.'**
+  String get syncFailed;
+
+  /// No description provided for @cachedPlaybackFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not play this cached track. Check the cache folder and sync again if needed.'**
+  String get cachedPlaybackFailed;
+
+  /// No description provided for @cacheFolderPickerFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open the folder picker. Check device storage access and try again.'**
+  String get cacheFolderPickerFailed;
+
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
   /// No description provided for @saveSettings.
   ///
   /// In en, this message translates to:
@@ -336,6 +450,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not connect to Jellyfin.'**
   String get connectionFailed;
+
+  /// No description provided for @audioMuse.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse-AI (optional BPM fallback)'**
+  String get audioMuse;
+
+  /// No description provided for @audioMuseServer.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse server'**
+  String get audioMuseServer;
+
+  /// No description provided for @audioMuseServerGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the base address of your AudioMuse-AI server.'**
+  String get audioMuseServerGuidance;
+
+  /// No description provided for @audioMuseUsername.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse username'**
+  String get audioMuseUsername;
+
+  /// No description provided for @audioMusePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse password'**
+  String get audioMusePassword;
+
+  /// No description provided for @audioMuseCredentialsGuidance.
+  ///
+  /// In en, this message translates to:
+  /// **'Optional when your AudioMuse server does not require sign-in. Credentials are stored securely.'**
+  String get audioMuseCredentialsGuidance;
+
+  /// No description provided for @testAudioMuseConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'Test AudioMuse connection'**
+  String get testAudioMuseConnection;
+
+  /// No description provided for @audioMuseConnectionSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse connection successful.'**
+  String get audioMuseConnectionSuccessful;
+
+  /// No description provided for @audioMuseConnectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to AudioMuse. Check the server and sign-in details.'**
+  String get audioMuseConnectionFailed;
+
+  /// No description provided for @syncAudioMuseFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'AudioMuse BPM metadata was unavailable. Jellyfin tracks still synced; tracks without Jellyfin BPM may remain unmatched.'**
+  String get syncAudioMuseFailed;
 }
 
 class _AppLocalizationsDelegate
