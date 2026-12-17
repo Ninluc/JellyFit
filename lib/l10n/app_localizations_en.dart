@@ -96,13 +96,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose where downloaded music will be stored.';
 
   @override
-  String get maximumCachedTracks => 'Maximum cached tracks';
-
-  @override
-  String get maximumCachedTracksGuidance =>
-      'Set the maximum number of tracks to keep on this device.';
-
-  @override
   String get wifiOnlySync => 'Wi-Fi only sync';
 
   @override
@@ -121,6 +114,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noCachedTracks =>
       'No tracks are cached yet. Sync while online to listen offline.';
+
+  @override
+  String noCachedTracksInLibrary(String libraryName) {
+    return 'No tracks are cached yet. Sync with Jellyfin to download music from the $libraryName library.';
+  }
+
+  @override
+  String get searchTracks => 'Search tracks';
+
+  @override
+  String get clearSearch => 'Clear search';
+
+  @override
+  String get noSearchResults => 'No matching tracks.';
 
   @override
   String syncProgress(int completed, int total) {

@@ -241,18 +241,6 @@ abstract class AppLocalizations {
   /// **'Choose where downloaded music will be stored.'**
   String get cacheLocationGuidance;
 
-  /// No description provided for @maximumCachedTracks.
-  ///
-  /// In en, this message translates to:
-  /// **'Maximum cached tracks'**
-  String get maximumCachedTracks;
-
-  /// No description provided for @maximumCachedTracksGuidance.
-  ///
-  /// In en, this message translates to:
-  /// **'Set the maximum number of tracks to keep on this device.'**
-  String get maximumCachedTracksGuidance;
-
   /// No description provided for @wifiOnlySync.
   ///
   /// In en, this message translates to:
@@ -288,6 +276,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No tracks are cached yet. Sync while online to listen offline.'**
   String get noCachedTracks;
+
+  /// No description provided for @noCachedTracksInLibrary.
+  ///
+  /// In en, this message translates to:
+  /// **'No tracks are cached yet. Sync with Jellyfin to download music from the {libraryName} library.'**
+  String noCachedTracksInLibrary(String libraryName);
+
+  /// No description provided for @searchTracks.
+  ///
+  /// In en, this message translates to:
+  /// **'Search tracks'**
+  String get searchTracks;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @noSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tracks.'**
+  String get noSearchResults;
 
   /// No description provided for @syncProgress.
   ///

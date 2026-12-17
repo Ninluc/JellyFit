@@ -5,186 +5,202 @@ import '../../../../app/app_screen.dart';
 import '../../../../app/providers/app_screen_provider.dart';
 import '../../../../app/providers/selected_song_provider.dart';
 import '../../../../core/domain/models/song.dart';
-import '../../../../features/cache/domain/cache_sync_service.dart';
 import '../../../../features/cache/presentation/providers/cache_provider.dart';
 import '../../../../features/player/presentation/providers/offline_audio_player_provider.dart';
+import '../../../../features/settings/presentation/providers/settings_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
-class TrackListScreen extends ConsumerWidget {
+class TrackListScreen extends ConsumerStatefulWidget {
   const TrackListScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrackListScreen> createState() => _TrackListScreenState();
+}
+
+class _TrackListScreenState extends ConsumerState<TrackListScreen> {
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ref = this.ref;
     final colors = Theme.of(context).colorScheme;
     final localizations = AppLocalizations.of(context)!;
     final cachedSongs = ref.watch(cachedSongsProvider);
-    final sync = ref.watch(cacheSyncProvider);
+    final settingsState = ref.watch(settingsProvider);
 
-    return ListView(
+    return CustomScrollView(
       key: const ValueKey('track-list-screen'),
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-      children: [
-        Text(
-          localizations.yourMusic,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 4),
-        cachedSongs.when(
-          loading: () => Text(localizations.loadingCachedTracks),
-          error: (error, stackTrace) => Text(
-            localizations.cacheLoadFailed,
-            style: TextStyle(color: colors.error),
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              Text(
+                localizations.yourMusic,
+                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const ValueKey('track-search'),
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                decoration: InputDecoration(
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: localizations.searchTracks,
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: localizations.clearSearch,
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              cachedSongs.when(
+                loading: () => Text(localizations.loadingCachedTracks),
+                error: (_, _) => Text(
+                  localizations.cacheLoadFailed,
+                  style: TextStyle(color: colors.error),
+                ),
+                data: (songs) => Text(
+                  localizations.cachedTrackCount(songs.length),
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ]),
           ),
-          data: (songs) => Text(
-            localizations.cachedTrackCount(songs.length),
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: colors.onSurfaceVariant),
-          ),
         ),
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const ValueKey('sync-cache'),
-          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-          onPressed: sync.status == CacheSyncStatus.running
-              ? null
-              : () => ref.read(cacheSyncProvider.notifier).synchronize(),
-          icon: sync.status == CacheSyncStatus.running
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Icons.sync_rounded),
-          label: Text(localizations.syncCache),
-        ),
-        const SizedBox(height: 10),
-        if (sync.status != CacheSyncStatus.idle) ...[
-          _SyncStatus(sync: sync),
-          const SizedBox(height: 12),
-        ],
         cachedSongs.when(
-          loading: () => const Padding(
-            padding: EdgeInsets.all(24),
+          loading: () => const SliverFillRemaining(
+            hasScrollBody: false,
             child: Center(child: CircularProgressIndicator()),
           ),
-          error: (error, stackTrace) => Padding(
-            padding: const EdgeInsets.all(16),
-            child: Text(
-              localizations.cacheLoadFailed,
-              style: TextStyle(color: colors.error),
+          error: (_, _) => SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Text(
+                localizations.cacheLoadFailed,
+                style: TextStyle(color: colors.error),
+              ),
             ),
           ),
           data: (songs) {
+            final sortedSongs = [...songs]
+              ..sort(
+                (a, b) =>
+                    a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+              );
+            final query = _query.trim().toLowerCase();
+            final filteredSongs = query.isEmpty
+                ? sortedSongs
+                : sortedSongs.where((song) {
+                    return song.title.toLowerCase().contains(query) ||
+                        song.artist.toLowerCase().contains(query) ||
+                        song.album.toLowerCase().contains(query);
+                  }).toList();
+
             if (songs.isEmpty) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 28),
-                child: Text(
-                  localizations.noCachedTracks,
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                    color: colors.onSurfaceVariant,
+              final libraryName =
+                  settingsState.value?.settings.musicLibraryName ?? '';
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 28,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        localizations.noCachedTracksInLibrary(libraryName),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        key: const ValueKey('sync-cache'),
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(56),
+                        ),
+                        onPressed: () =>
+                            ref.read(cacheSyncProvider.notifier).synchronize(),
+                        icon: const Icon(Icons.sync_rounded),
+                        label: Text(localizations.syncCache),
+                      ),
+                    ],
                   ),
                 ),
               );
             }
-            return Column(
-              children: [
-                for (final (index, song) in songs.indexed) ...[
-                  _SongTile(
-                    song: song,
-                    index: index,
-                    onTap: () async {
-                      ref.read(selectedSongProvider.notifier).select(song);
-                      ref
-                          .read(appScreenProvider.notifier)
-                          .show(AppScreen.nowPlaying);
-                      if (song.isCached) {
-                        try {
-                          await ref.read(offlineAudioPlayerProvider).play(song);
-                        } catch (_) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  localizations.cachedPlaybackFailed,
+
+            if (filteredSongs.isEmpty) {
+              return SliverFillRemaining(
+                hasScrollBody: false,
+                child: Center(child: Text(localizations.noSearchResults)),
+              );
+            }
+
+            return SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+              sliver: SliverList.builder(
+                itemCount: filteredSongs.length,
+                itemBuilder: (context, index) {
+                  final song = filteredSongs[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _SongTile(
+                      song: song,
+                      index: index,
+                      onTap: () async {
+                        ref.read(selectedSongProvider.notifier).select(song);
+                        ref
+                            .read(appScreenProvider.notifier)
+                            .show(AppScreen.nowPlaying);
+                        if (song.isCached) {
+                          try {
+                            await ref
+                                .read(offlineAudioPlayerProvider)
+                                .play(song);
+                          } catch (_) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    localizations.cachedPlaybackFailed,
+                                  ),
                                 ),
-                              ),
-                            );
+                              );
+                            }
                           }
                         }
-                      }
-                    },
-                  ),
-                  if (index != songs.length - 1) const SizedBox(height: 8),
-                ],
-              ],
+                      },
+                    ),
+                  );
+                },
+              ),
             );
           },
         ),
       ],
-    );
-  }
-}
-
-class _SyncStatus extends StatelessWidget {
-  const _SyncStatus({required this.sync});
-
-  final CacheSyncResult sync;
-
-  @override
-  Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    final message = switch (sync.status) {
-      CacheSyncStatus.idle => '',
-      CacheSyncStatus.running => localizations.syncProgress(
-        sync.completed,
-        sync.total,
-      ),
-      CacheSyncStatus.deferredOffline => localizations.syncDeferredOffline,
-      CacheSyncStatus.deferredWifi => localizations.syncDeferredWifi,
-      CacheSyncStatus.configurationRequired =>
-        localizations.syncNeedsConfiguration,
-      CacheSyncStatus.succeeded => localizations.syncFinished,
-      CacheSyncStatus.partialFailure => switch (sync.errorCode) {
-        'storage' => localizations.syncStorageFailed,
-        'download' => localizations.syncDownloadIssues,
-        'audiomuse' => localizations.syncAudioMuseFailed,
-        _ => localizations.syncPartial,
-      },
-      CacheSyncStatus.failed => switch (sync.errorCode) {
-        'settings' => localizations.syncSettingsFailed,
-        'server' => localizations.syncServerFailed,
-        'network' => localizations.syncNetworkFailed,
-        'cache' || 'storage' => localizations.syncStorageFailed,
-        _ => localizations.syncFailed,
-      },
-    };
-
-    return Semantics(
-      liveRegion: true,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            message,
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-              color: sync.status == CacheSyncStatus.failed
-                  ? colors.error
-                  : colors.onSurfaceVariant,
-            ),
-          ),
-          if (sync.status == CacheSyncStatus.running) ...[
-            const SizedBox(height: 8),
-            LinearProgressIndicator(
-              value: sync.total == 0 ? null : sync.completed / sync.total,
-            ),
-          ],
-        ],
-      ),
     );
   }
 }

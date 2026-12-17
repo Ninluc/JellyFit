@@ -59,14 +59,23 @@
   "offlineCache": "Offline cache",
   "cacheLocation": "Cache location",
   "cacheLocationGuidance": "Choose where downloaded music will be stored.",
-  "maximumCachedTracks": "Maximum cached tracks",
-  "maximumCachedTracksGuidance": "Set the maximum number of tracks to keep on this device.",
   "wifiOnlySync": "Wi-Fi only sync",
   "wifiOnlySyncGuidance": "Avoid downloading music over a mobile connection.",
   "syncCache": "Sync cache",
   "loadingCachedTracks": "Loading offline tracks…",
   "cacheLoadFailed": "Could not load cached tracks.",
   "noCachedTracks": "No tracks are cached yet. Sync while online to listen offline.",
+  "noCachedTracksInLibrary": "No tracks are cached yet. Sync with Jellyfin to download music from the {libraryName} library.",
+  "@noCachedTracksInLibrary": {
+    "placeholders": {
+      "libraryName": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTracks": "Search tracks",
+  "clearSearch": "Clear search",
+  "noSearchResults": "No matching tracks.",
   "syncProgress": "Synchronizing tracks: {completed} of {total}",
   "@syncProgress": {
     "placeholders": {

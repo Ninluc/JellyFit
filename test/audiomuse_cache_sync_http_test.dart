@@ -100,7 +100,6 @@ void main() {
         userId: 'user-id',
         musicLibraryId: 'music-library',
         cacheLocation: '',
-        maximumCachedTracks: 20,
         audioMuse: AudioMuseSettings(
           serverUrl: 'http://placeholder',
           username: 'test-user',

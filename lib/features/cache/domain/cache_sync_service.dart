@@ -79,37 +79,19 @@ class CacheSyncService implements CacheSynchronizer {
       );
     }
 
-    var localEvictionFailed = false;
-    try {
-      localEvictionFailed = await _evictToLimit(settings.maximumCachedTracks);
-    } catch (_) {
-      return const CacheSyncResult(
-        status: CacheSyncStatus.failed,
-        completed: 0,
-        total: 0,
-        errorCode: 'cache',
-      );
-    }
-
     try {
       if (!await _networkMonitor.hasNetwork()) {
         return CacheSyncResult(
-          status: localEvictionFailed
-              ? CacheSyncStatus.partialFailure
-              : CacheSyncStatus.deferredOffline,
+          status: CacheSyncStatus.deferredOffline,
           completed: 0,
           total: 0,
-          errorCode: localEvictionFailed ? 'storage' : null,
         );
       }
       if (settings.wifiOnlySync && !await _networkMonitor.hasWifi()) {
         return CacheSyncResult(
-          status: localEvictionFailed
-              ? CacheSyncStatus.partialFailure
-              : CacheSyncStatus.deferredWifi,
+          status: CacheSyncStatus.deferredWifi,
           completed: 0,
           total: 0,
-          errorCode: localEvictionFailed ? 'storage' : null,
         );
       }
     } catch (_) {
@@ -129,7 +111,7 @@ class CacheSyncService implements CacheSynchronizer {
         status: CacheSyncStatus.failed,
         completed: 0,
         total: 0,
-        errorCode: localEvictionFailed ? 'storage' : 'server',
+        errorCode: 'server',
       );
     }
 
@@ -151,7 +133,7 @@ class CacheSyncService implements CacheSynchronizer {
         )
         .map((song) => song.itemId)
         .toList();
-    final failureCodes = <String>[if (localEvictionFailed) 'storage'];
+    final failureCodes = <String>[];
     var audiomuseFailed = false;
     var audiomuseBpms = const <String, int>{};
     if (settings.audioMuse.serverUrl.trim().isNotEmpty &&
@@ -234,13 +216,6 @@ class CacheSyncService implements CacheSynchronizer {
       }
     }
 
-    try {
-      if (await _evictToLimit(settings.maximumCachedTracks)) {
-        failureCodes.add('storage');
-      }
-    } catch (_) {
-      failureCodes.add('storage');
-    }
     if (audiomuseFailed) failureCodes.add('audiomuse');
 
     return CacheSyncResult(
@@ -251,28 +226,6 @@ class CacheSyncService implements CacheSynchronizer {
       total: uncachedSongs.length,
       errorCode: failureCodes.isEmpty ? null : failureCodes.first,
     );
-  }
-
-  Future<bool> _evictToLimit(int maximumTracks) async {
-    final songs = await _cacheRepository.cachedSongsOldestFirst();
-    var removalFailed = false;
-    final excessTracks = songs.length - maximumTracks;
-    if (excessTracks <= 0) return false;
-
-    for (final record in songs.take(excessTracks)) {
-      try {
-        final uri = record.song.localAudioUri;
-        if (uri == null) {
-          throw StateError('Cached audio entry has no local URI.');
-        }
-        await _audioFileStore.delete(uri);
-        await _cacheRepository.removeCachedSong(record.song.itemId);
-      } catch (_) {
-        removalFailed = true;
-        break;
-      }
-    }
-    return removalFailed;
   }
 
   Future<Map<String, CachedSongRecord>> _availableCachedRecords() async {

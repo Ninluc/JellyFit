@@ -10,7 +10,6 @@ void main() {
         userId: 'user-id',
         musicLibraryId: 'music-library-id',
         cacheLocation: '/tmp/jellyfit',
-        maximumCachedTracks: 250,
         wifiOnlySync: true,
       );
 
@@ -24,10 +23,7 @@ void main() {
     });
 
     test('rejects invalid or missing required values', () {
-      const settings = JellyfinSettings(
-        serverUrl: 'ftp://invalid.example.com',
-        maximumCachedTracks: 0,
-      );
+      const settings = JellyfinSettings(serverUrl: 'ftp://invalid.example.com');
 
       final errors = JellyfinSettingsValidator.validate(settings);
 
@@ -36,7 +32,6 @@ void main() {
       expect(errors[SettingsField.userId], 'required');
       expect(errors[SettingsField.musicLibrary], 'required');
       expect(errors[SettingsField.cacheLocation], 'required');
-      expect(errors[SettingsField.maximumCachedTracks], 'positiveInteger');
     });
 
     test('rejects URLs with embedded credentials', () {
@@ -46,7 +41,6 @@ void main() {
         userId: 'user',
         musicLibraryId: 'library',
         cacheLocation: '/tmp/jellyfit',
-        maximumCachedTracks: 1,
       );
 
       expect(

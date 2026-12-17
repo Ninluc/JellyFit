@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:android_file_picker/android_file_picker.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -23,11 +25,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _audioMuseUsernameController = TextEditingController();
   final _audioMusePasswordController = TextEditingController();
   final _cacheController = TextEditingController();
-  final _maxTracksController = TextEditingController();
   bool _initialized = false;
   bool _wifiOnly = true;
   String _libraryId = '';
   String _libraryName = '';
+  Timer? _connectionTestTimer;
 
   @override
   void dispose() {
@@ -38,7 +40,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _audioMuseUsernameController.dispose();
     _audioMusePasswordController.dispose();
     _cacheController.dispose();
-    _maxTracksController.dispose();
+    _connectionTestTimer?.cancel();
     super.dispose();
   }
 
@@ -50,7 +52,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       musicLibraryId: _libraryId,
       musicLibraryName: _libraryName,
       cacheLocation: _cacheController.text.trim(),
-      maximumCachedTracks: int.tryParse(_maxTracksController.text.trim()) ?? 0,
       wifiOnlySync: _wifiOnly,
       audioMuse: AudioMuseSettings(
         serverUrl: _audioMuseServerController.text.trim(),
@@ -58,6 +59,19 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         password: _audioMusePasswordController.text,
       ),
     );
+  }
+
+  void _scheduleConnectionTest() {
+    _connectionTestTimer?.cancel();
+    _connectionTestTimer = Timer(const Duration(milliseconds: 700), () {
+      if (!mounted) return;
+      if (_serverController.text.trim().isEmpty ||
+          _apiKeyController.text.trim().isEmpty ||
+          _userIdController.text.trim().isEmpty) {
+        return;
+      }
+      ref.read(settingsProvider.notifier).testConnection(_currentSettings());
+    });
   }
 
   Future<void> _pickCacheDirectory() async {
@@ -140,7 +154,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           _audioMuseUsernameController.text = settings.audioMuse.username;
           _audioMusePasswordController.text = settings.audioMuse.password;
           _cacheController.text = settings.cacheLocation;
-          _maxTracksController.text = settings.maximumCachedTracks.toString();
           _wifiOnly = settings.wifiOnlySync;
           _libraryId = settings.musicLibraryId;
           _libraryName = settings.musicLibraryName;
@@ -176,6 +189,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             TextField(
               key: const ValueKey('jellyfin-server-url'),
               controller: _serverController,
+              onChanged: (_) => _scheduleConnectionTest(),
               keyboardType: TextInputType.url,
               decoration: InputDecoration(
                 labelText: localizations.jellyfinServer,
@@ -199,6 +213,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             TextField(
               key: const ValueKey('jellyfin-api-key'),
               controller: _apiKeyController,
+              onChanged: (_) => _scheduleConnectionTest(),
               obscureText: true,
               enableSuggestions: false,
               autocorrect: false,
@@ -223,6 +238,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             TextField(
               key: const ValueKey('jellyfin-user-id'),
               controller: _userIdController,
+              onChanged: (_) => _scheduleConnectionTest(),
               decoration: InputDecoration(
                 labelText: localizations.userId,
                 helperText: localizations.userIdGuidance,
@@ -241,6 +257,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
+            OutlinedButton.icon(
+              key: const ValueKey('test-jellyfin-connection'),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(56),
+              ),
+              onPressed: settingsState.isTesting
+                  ? null
+                  : () => ref
+                        .read(settingsProvider.notifier)
+                        .testConnection(_currentSettings()),
+              icon: settingsState.isTesting
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.link_rounded),
+              label: Text(localizations.testConnection),
+            ),
+            const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: const ValueKey('jellyfin-music-library'),
               initialValue: selectedLibraryExists ? _libraryId : null,
@@ -278,26 +314,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   _libraryName = selected?.name ?? '';
                 });
               },
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const ValueKey('test-jellyfin-connection'),
-              style: OutlinedButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
-              ),
-              onPressed: settingsState.isTesting
-                  ? null
-                  : () => ref
-                        .read(settingsProvider.notifier)
-                        .testConnection(_currentSettings()),
-              icon: settingsState.isTesting
-                  ? const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.link_rounded),
-              label: Text(localizations.testConnection),
             ),
             const SizedBox(height: 28),
             Text(
@@ -434,28 +450,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   onPressed: _pickCacheDirectory,
                   icon: const Icon(Icons.folder_open_rounded),
                 ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              key: const ValueKey('maximum-cached-tracks'),
-              controller: _maxTracksController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: localizations.maximumCachedTracks,
-                helperText: localizations.maximumCachedTracksGuidance,
-                errorText:
-                    _validationText(
-                      localizations,
-                      errors,
-                      SettingsField.maximumCachedTracks,
-                    ).isEmpty
-                    ? null
-                    : _validationText(
-                        localizations,
-                        errors,
-                        SettingsField.maximumCachedTracks,
-                      ),
               ),
             ),
             const SizedBox(height: 8),

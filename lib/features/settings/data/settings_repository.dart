@@ -21,7 +21,6 @@ class SettingsRepository implements SettingsStore {
   static const _libraryIdKey = 'jellyfit.musicLibraryId';
   static const _libraryNameKey = 'jellyfit.musicLibraryName';
   static const _cacheLocationKey = 'jellyfit.cacheLocation';
-  static const _maximumTracksKey = 'jellyfit.maximumCachedTracks';
   static const _wifiOnlyKey = 'jellyfit.wifiOnlySync';
   static const _apiKeyKey = 'jellyfit.apiKey';
   static const _audioMuseServerUrlKey = 'jellyfit.audioMuseServerUrl';
@@ -45,7 +44,6 @@ class SettingsRepository implements SettingsStore {
       musicLibraryId: await _preferences.getString(_libraryIdKey) ?? '',
       musicLibraryName: await _preferences.getString(_libraryNameKey) ?? '',
       cacheLocation: await _preferences.getString(_cacheLocationKey) ?? '',
-      maximumCachedTracks: await _preferences.getInt(_maximumTracksKey) ?? 500,
       wifiOnlySync: await _preferences.getBool(_wifiOnlyKey) ?? true,
       audioMuse: AudioMuseSettings(
         serverUrl: await _preferences.getString(_audioMuseServerUrlKey) ?? '',
@@ -71,7 +69,6 @@ class SettingsRepository implements SettingsStore {
     await _preferences.setString(_libraryIdKey, settings.musicLibraryId);
     await _preferences.setString(_libraryNameKey, settings.musicLibraryName);
     await _preferences.setString(_cacheLocationKey, settings.cacheLocation);
-    await _preferences.setInt(_maximumTracksKey, settings.maximumCachedTracks);
     await _preferences.setBool(_wifiOnlyKey, settings.wifiOnlySync);
     await _preferences.setString(
       _audioMuseServerUrlKey,
