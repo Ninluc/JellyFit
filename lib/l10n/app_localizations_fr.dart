@@ -96,13 +96,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Choisissez où la musique téléchargée sera stockée.';
 
   @override
-  String get maximumCachedTracks => 'Nombre maximum de titres en cache';
-
-  @override
-  String get maximumCachedTracksGuidance =>
-      'Définissez le nombre maximal de titres conservés sur cet appareil.';
-
-  @override
   String get wifiOnlySync => 'Synchronisation en Wi-Fi uniquement';
 
   @override
@@ -121,6 +114,20 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noCachedTracks =>
       'Aucun titre n’est encore en cache. Synchronisez-vous en ligne pour écouter hors ligne.';
+
+  @override
+  String noCachedTracksInLibrary(String libraryName) {
+    return 'Aucun titre n’est encore en cache. Synchronisez avec Jellyfin pour télécharger la musique de la bibliothèque $libraryName.';
+  }
+
+  @override
+  String get searchTracks => 'Rechercher des titres';
+
+  @override
+  String get clearSearch => 'Effacer la recherche';
+
+  @override
+  String get noSearchResults => 'Aucun titre correspondant.';
 
   @override
   String syncProgress(int completed, int total) {

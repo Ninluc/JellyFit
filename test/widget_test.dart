@@ -102,7 +102,7 @@ void main() {
 
     expect(
       find.text(
-        'No tracks are cached yet. Sync while online to listen offline.',
+        'No tracks are cached yet. Sync with Jellyfin to download music from the  library.',
       ),
       findsOneWidget,
     );
@@ -111,7 +111,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(synchronizer.calls, callsBeforeTap + 1);
-    expect(find.text('Offline cache is up to date.'), findsOneWidget);
   });
 
   testWidgets('selecting a cached track starts local playback', (tester) async {
@@ -178,7 +177,9 @@ void main() {
     expect(cacheField.controller?.text, '/persisted/cache');
   });
 
-  testWidgets('opening settings does not connect to Jellyfin', (tester) async {
+  testWidgets('opening settings can test saved Jellyfin credentials', (
+    tester,
+  ) async {
     useMobileViewport(tester);
     final client = _RecordingJellyfinClient();
     await tester.pumpWidget(

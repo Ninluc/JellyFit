@@ -22,7 +22,6 @@ void main() {
     userId: 'user-id',
     musicLibraryId: 'music-library',
     cacheLocation: '/unused',
-    maximumCachedTracks: 20,
   );
   const firstSong = Song(
     itemId: 'first',
@@ -133,44 +132,6 @@ void main() {
       expect(progress, [(0, 2), (1, 2), (2, 2)]);
     },
   );
-
-  test('oldest downloaded track is evicted even when offline', () async {
-    final repository = _MemoryCacheRepository()
-      ..seed(
-        firstSong.copyWithUri('file:///cache/first.mp3'),
-        DateTime.utc(2026, 1, 1),
-      )
-      ..seed(
-        secondSong.copyWithUri('file:///cache/second.flac'),
-        DateTime.utc(2026, 1, 2),
-      )
-      ..seed(
-        const Song(
-          itemId: 'third',
-          title: 'Third',
-          artist: 'Artist',
-          album: 'Album',
-          duration: '2:00',
-        ).copyWithUri('file:///cache/third.audio'),
-        DateTime.utc(2026, 1, 3),
-      );
-    final fileStore = _MemoryAudioFileStore();
-    final service = _service(
-      source: _FakeJellyfinClient([]),
-      network: _FakeNetwork(networkAvailable: false, wifiAvailable: false),
-      repository: repository,
-      fileStore: fileStore,
-    );
-
-    final result = await service.synchronize(
-      settings: settings.copyWith(maximumCachedTracks: 2),
-      onProgress: (_, _) {},
-    );
-
-    expect(result.status, CacheSyncStatus.deferredOffline);
-    expect(fileStore.deletedUris, ['file:///cache/first.mp3']);
-    expect(await repository.cachedItemIds(), {'second', 'third'});
-  });
 
   test('a completed row with missing audio is downloaded again', () async {
     final repository = _MemoryCacheRepository()

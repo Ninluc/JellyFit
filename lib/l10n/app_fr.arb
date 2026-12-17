@@ -50,14 +50,23 @@
   "offlineCache": "Cache hors ligne",
   "cacheLocation": "Emplacement du cache",
   "cacheLocationGuidance": "Choisissez où la musique téléchargée sera stockée.",
-  "maximumCachedTracks": "Nombre maximum de titres en cache",
-  "maximumCachedTracksGuidance": "Définissez le nombre maximal de titres conservés sur cet appareil.",
   "wifiOnlySync": "Synchronisation en Wi-Fi uniquement",
   "wifiOnlySyncGuidance": "Évitez de télécharger de la musique via le réseau mobile.",
   "syncCache": "Synchroniser le cache",
   "loadingCachedTracks": "Chargement des titres hors ligne…",
   "cacheLoadFailed": "Impossible de charger les titres en cache.",
   "noCachedTracks": "Aucun titre n’est encore en cache. Synchronisez-vous en ligne pour écouter hors ligne.",
+  "noCachedTracksInLibrary": "Aucun titre n’est encore en cache. Synchronisez avec Jellyfin pour télécharger la musique de la bibliothèque {libraryName}.",
+  "@noCachedTracksInLibrary": {
+    "placeholders": {
+      "libraryName": {
+        "type": "String"
+      }
+    }
+  },
+  "searchTracks": "Rechercher des titres",
+  "clearSearch": "Effacer la recherche",
+  "noSearchResults": "Aucun titre correspondant.",
   "syncProgress": "Synchronisation des titres : {completed} sur {total}",
   "@syncProgress": {
     "placeholders": {

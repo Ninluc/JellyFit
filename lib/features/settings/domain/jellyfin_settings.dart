@@ -4,7 +4,6 @@ enum SettingsField {
   userId,
   musicLibrary,
   cacheLocation,
-  maximumCachedTracks,
   audioMuseServerUrl,
   audioMuseUsername,
   audioMusePassword,
@@ -37,7 +36,6 @@ class JellyfinSettings {
     this.musicLibraryId = '',
     this.musicLibraryName = '',
     this.cacheLocation = '',
-    this.maximumCachedTracks = 500,
     this.wifiOnlySync = true,
     this.audioMuse = const AudioMuseSettings(),
   });
@@ -48,7 +46,6 @@ class JellyfinSettings {
   final String musicLibraryId;
   final String musicLibraryName;
   final String cacheLocation;
-  final int maximumCachedTracks;
   final bool wifiOnlySync;
   final AudioMuseSettings audioMuse;
 
@@ -59,7 +56,6 @@ class JellyfinSettings {
     String? musicLibraryId,
     String? musicLibraryName,
     String? cacheLocation,
-    int? maximumCachedTracks,
     bool? wifiOnlySync,
     AudioMuseSettings? audioMuse,
   }) {
@@ -70,7 +66,6 @@ class JellyfinSettings {
       musicLibraryId: musicLibraryId ?? this.musicLibraryId,
       musicLibraryName: musicLibraryName ?? this.musicLibraryName,
       cacheLocation: cacheLocation ?? this.cacheLocation,
-      maximumCachedTracks: maximumCachedTracks ?? this.maximumCachedTracks,
       wifiOnlySync: wifiOnlySync ?? this.wifiOnlySync,
       audioMuse: audioMuse ?? this.audioMuse,
     );
@@ -103,10 +98,6 @@ class JellyfinSettingsValidator {
     if (settings.cacheLocation.trim().isEmpty) {
       errors[SettingsField.cacheLocation] = 'required';
     }
-    if (settings.maximumCachedTracks <= 0) {
-      errors[SettingsField.maximumCachedTracks] = 'positiveInteger';
-    }
-
     errors.addAll(validateAudioMuse(settings.audioMuse));
     return errors;
   }
