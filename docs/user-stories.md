@@ -8,6 +8,12 @@ Music is especially useful while travelling on foot or running: it can make a wa
 
 JellyFit addresses these needs with a simple, minimalist mobile player that caches music from a Jellyfin server and selects the next track based on the user's walking or running cadence. By matching a track's beats per minute (BPM) to the user's average steps per minute (SPM; also referred to as PPM), JellyFit aims to avoid jarring tempo changes and make playback quick to start while the user is moving.
 
+## Navigation behavior
+
+- The application has a Now Playing screen, a music library screen, and a settings screen.
+- Pressing the system back button from the music library or settings returns to Now Playing with the same transition used by other in-app navigation.
+- Pressing the system back button from Now Playing exits the application.
+
 ## Core user stories
 
 ### US.1 — Configure Jellyfin and cache settings

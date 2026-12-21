@@ -21,6 +21,10 @@ The canonical requirements are defined in [docs/user-stories.md](docs/user-stori
 
 US.7-US.9 remain optional: album artwork caching, artwork in Now Playing, and a home-screen widget.
 
+### Navigation
+
+The app opens on the music library. System Back from the library or Settings returns to Now Playing using the same transition as other in-app navigation. System Back from Now Playing exits the app.
+
 The rough mobile layout is based on [docs/frame-layout.png](docs/frame-layout.png), adapted for small screens and accessibility rather than copied pixel-for-pixel.
 
 ## Existing Solutions & Positioning
