@@ -87,6 +87,17 @@ class NowPlayingScreen extends ConsumerWidget {
                     color: colors.onSurfaceVariant,
                   ),
                 ),
+                if (song.bpm != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '${song.bpm} BPM',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      color: colors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 22),
                 Semantics(
                   label: localizations.trackProgress('1:24', song.duration),
@@ -170,7 +181,19 @@ class NowPlayingScreen extends ConsumerWidget {
                     const SizedBox(width: 14),
                     IconButton(
                       tooltip: localizations.nextTrack,
-                      onPressed: () {},
+                      onPressed: () async {
+                        ref.read(selectedSongProvider.notifier).selectNext();
+                        final nextSong = ref.read(selectedSongProvider);
+                        try {
+                          await audioPlayer.play(nextSong);
+                        } catch (_) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(localizations.cachedPlaybackFailed)),
+                            );
+                          }
+                        }
+                      },
                       icon: const Icon(Icons.skip_next_rounded),
                       iconSize: 34,
                       constraints: const BoxConstraints(

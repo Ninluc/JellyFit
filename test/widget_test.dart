@@ -314,6 +314,43 @@ void main() {
     expect(find.text('Your music'), findsOneWidget);
   });
 
+  testWidgets('system back from the library opens now playing', (tester) async {
+    useMobileViewport(tester);
+    await tester.pumpWidget(_buildApp());
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('now-playing-screen')), findsOneWidget);
+  });
+
+  testWidgets('system back from settings opens now playing', (tester) async {
+    useMobileViewport(tester);
+    await tester.pumpWidget(_buildApp());
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('now-playing-screen')), findsOneWidget);
+  });
+
+  testWidgets('system back is allowed to exit from now playing', (
+    tester,
+  ) async {
+    useMobileViewport(tester);
+    await tester.pumpWidget(_buildApp());
+    await tester.tap(find.byKey(const ValueKey('open-now-playing')));
+    await tester.pumpAndSettle();
+
+    final popScope = tester.widget<PopScope<Object?>>(
+      find.byType(PopScope<Object?>),
+    );
+    expect(popScope.canPop, isTrue);
+  });
+
   testWidgets('mini-player and song rows open the now-playing screen', (
     tester,
   ) async {
