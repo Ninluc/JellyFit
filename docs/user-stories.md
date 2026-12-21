@@ -97,15 +97,16 @@ The application provides a minimalist, accessible way to start playback that wor
 - The start action and its state are accessible to assistive technologies and usable on small screens.
 - Missing permissions, unavailable tracks, or other start failures are communicated clearly.
 
-### US.6 — View and control the current track
+### US.6 — View and control the current track and cadence
 
-**As a user, I want to see which track is playing and control playback, so that I can manage my music while moving.**
+**As a user, I want to see which track is playing, view my current cadence, and control playback, so that I can manage my music while moving.**
 
-The now-playing interface displays the track title, album, and artists, and provides playback controls.
+The now-playing interface displays the track title, album, artists, current cadence, and provides playback controls.
 
 **Acceptance criteria**
 
 - The now-playing screen displays the current track's title, album, and artists when available.
+- The now-playing screen displays the current measured steps per minute (SPM/PPM) in the top center.
 - The user can play or pause, skip to the next track, and return to the previous track.
 - Pressing Next selects the next track using the cadence-based algorithm in US.4.
 - A progress bar displays playback progress and lets the user seek within the current track.

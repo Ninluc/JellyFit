@@ -17,7 +17,7 @@ The canonical requirements are defined in [docs/user-stories.md](docs/user-stori
 - **US.3 - Cadence tracking:** Collect supported Android step-counter samples and calculate a rolling cadence for track selection.
 - **US.4 - Cadence-based selection:** Match cached-track BPM to the latest valid cadence with deterministic, testable rules.
 - **US.5 - Quick start:** Start playback from a clear, accessible action, beginning with a cadence-compatible cached track.
-- **US.6 - Now Playing controls:** Show track details and provide play/pause, previous, Next, and seek controls.
+- **US.6 - Now Playing controls:** Show track details, current cadence, and provide play/pause, previous, Next, and seek controls.
 
 US.7-US.9 remain optional: album artwork caching, artwork in Now Playing, and a home-screen widget.
 
