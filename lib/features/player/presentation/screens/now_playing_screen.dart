@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jellyfit/features/player/presentation/widgets/pause_button.dart';
 
 import '../../../../app/providers/selected_song_provider.dart';
 import '../../../../features/player/presentation/providers/offline_audio_player_provider.dart';
@@ -140,43 +141,7 @@ class NowPlayingScreen extends ConsumerWidget {
                     SizedBox(
                       width: 80,
                       height: 80,
-                      child: StreamBuilder<bool>(
-                        stream: audioPlayer.playingStream,
-                        initialData: false,
-                        builder: (context, snapshot) {
-                          final isPlaying = snapshot.data ?? false;
-                          return IconButton.filled(
-                            tooltip: isPlaying
-                                ? localizations.pause
-                                : localizations.play,
-                            onPressed: () async {
-                              try {
-                                if (isPlaying) {
-                                  await audioPlayer.pause();
-                                } else {
-                                  await audioPlayer.play(song);
-                                }
-                              } catch (_) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        localizations.cachedPlaybackFailed,
-                                      ),
-                                    ),
-                                  );
-                                }
-                              }
-                            },
-                            icon: Icon(
-                              isPlaying
-                                  ? Icons.pause_rounded
-                                  : Icons.play_arrow_rounded,
-                              size: 42,
-                            ),
-                          );
-                        },
-                      ),
+                      child: PauseButton(player: audioPlayer)
                     ),
                     const SizedBox(width: 14),
                     IconButton(

@@ -93,7 +93,7 @@ The release workflow uses the automatically provided `GITHUB_TOKEN` with `conten
 
 The read-only live smoke test can verify Jellyfin metadata lookup, AudioMuse login/cookie handling, and BPM resolution against configured instances. It does not download media or modify either server.
 
-For local use, create `.secrets/jellyfit-live-test.json` (already ignored by Git) with this shape, replacing all placeholders locally:
+For local use, create `.secrets` (already ignored by Git) with this shape, replacing all placeholders locally:
 
 ```json
 {
