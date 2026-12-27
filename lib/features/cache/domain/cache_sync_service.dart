@@ -234,14 +234,17 @@ class CacheSyncService implements CacheSynchronizer {
         expectedBytes: download.contentLength,
       );
 
-      final artworkBytes = await _jellyfinClient.downloadArtwork(settings, song.itemId, 'Primary', CancelToken());
+      try {
+        final artworkBytes = await _jellyfinClient.downloadArtwork(settings, song.itemId, 'Primary', CancelToken());
 
-      if (artworkBytes.length >= 500) {
-        final artworkPath = '${settings.cacheLocation}/${song.itemId}_artwork.jpg';
-        final artworkFile = File(artworkPath);
-        await artworkFile.parent.create(recursive: true);
-        await artworkFile.writeAsBytes(artworkBytes);
-        artworkUri = artworkFile.path;
+        if (artworkBytes.length >= 500) {
+          final artworkPath = '${settings.cacheLocation}/${song.itemId}_artwork.jpg';
+          final artworkFile = File(artworkPath);
+          await artworkFile.parent.create(recursive: true);
+          await artworkFile.writeAsBytes(artworkBytes);
+          artworkUri = artworkFile.path;
+        }
+      } catch (_) {
       }
 
       failureCode = 'cache';
@@ -253,7 +256,9 @@ class CacheSyncService implements CacheSynchronizer {
 
       return null;
     } catch (_) {
-      if (audioUri != null) await _audioFileStore.delete(audioUri);
+      if (audioUri != null) {
+        await _audioFileStore.delete(audioUri);
+      }
       return failureCode;
     }
   }
