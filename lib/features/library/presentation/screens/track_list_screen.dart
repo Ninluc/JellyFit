@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -218,6 +220,7 @@ class _SongTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     final colors = Theme.of(context).colorScheme;
     final localizations = AppLocalizations.of(context)!;
 
@@ -238,20 +241,46 @@ class _SongTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
             child: Row(
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: index.isEven
-                        ? colors.primaryContainer
-                        : const Color(0xFFEAF0EB),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    Icons.music_note_rounded,
-                    color: index.isEven
-                        ? colors.primary
-                        : colors.onSurfaceVariant,
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: song.localArtworkUri != null
+                      ? Builder(
+                    builder: (context) {
+                      final file = File(song.localArtworkUri!);
+                      return Image.file(
+                        file,
+                        width: 48,
+                        height: 48,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade100,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(Icons.broken_image, color: Colors.red),
+                          );
+                        },
+                      );
+                    },
+                  )
+                      : Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: index.isEven
+                          ? colors.primaryContainer
+                          : const Color(0xFFEAF0EB),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.music_note_rounded,
+                      color: index.isEven
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),

@@ -48,6 +48,7 @@ class DriftCacheRepository implements CacheRepository {
             durationSeconds: Value(song.durationSeconds),
             bpm: Value(song.bpm),
             localAudioUri: audioUri,
+            localArtworkUri: Value(song.localArtworkUri),
             downloadedAtMicros: downloadedAt.microsecondsSinceEpoch,
             completed: const Value(true),
           ),
@@ -91,6 +92,7 @@ class DriftCacheRepository implements CacheRepository {
       durationSeconds: row.durationSeconds,
       bpm: row.bpm,
       localAudioUri: row.localAudioUri,
+      localArtworkUri: row.localArtworkUri,
     );
   }
 }

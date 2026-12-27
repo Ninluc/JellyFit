@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jellyfit/features/player/presentation/widgets/pause_button.dart';
@@ -51,21 +52,48 @@ class NowPlayingScreen extends ConsumerWidget {
                         : availableArtworkWidth,
                     child: AspectRatio(
                       aspectRatio: 1,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(28),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFFE7F5E9), Color(0xFFBFE4C7)],
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(28),
+                        child: song.localArtworkUri != null
+                            ? Image.file(
+                          File(song.localArtworkUri!),
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) {
+                            return Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(28),
+                                gradient: const LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [Color(0xFFE7F5E9), Color(0xFFBFE4C7)],
+                                ),
+                                border: Border.all(color: const Color(0xFFD7EBDD)),
+                              ),
+                              child: Icon(
+                                Icons.music_note_rounded,
+                                size: 80,
+                                color: colors.primary,
+                                semanticLabel: localizations.albumArtwork,
+                              ),
+                            );
+                          },
+                        )
+                            : Container(
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(28),
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFE7F5E9), Color(0xFFBFE4C7)],
+                            ),
+                            border: Border.all(color: const Color(0xFFD7EBDD)),
                           ),
-                          border: Border.all(color: const Color(0xFFD7EBDD)),
-                        ),
-                        child: Icon(
-                          Icons.music_note_rounded,
-                          size: 80,
-                          color: colors.primary,
-                          semanticLabel: localizations.albumArtwork,
+                          child: Icon(
+                            Icons.music_note_rounded,
+                            size: 80,
+                            color: colors.primary,
+                            semanticLabel: localizations.albumArtwork,
+                          ),
                         ),
                       ),
                     ),
@@ -139,9 +167,9 @@ class NowPlayingScreen extends ConsumerWidget {
                     ),
                     const SizedBox(width: 14),
                     SizedBox(
-                      width: 80,
-                      height: 80,
-                      child: PauseButton(player: audioPlayer)
+                        width: 80,
+                        height: 80,
+                        child: PauseButton(player: audioPlayer)
                     ),
                     const SizedBox(width: 14),
                     IconButton(

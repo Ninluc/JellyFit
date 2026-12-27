@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:jellyfit/features/player/presentation/widgets/pause_button.dart';
@@ -47,10 +48,10 @@ class MiniPlayer extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              key: const ValueKey('mini-player-pause'),
-              width: 88,
-              height: 88,
-              child: PauseButton(player: audioPlayer)
+                key: const ValueKey('mini-player-pause'),
+                width: 88,
+                height: 88,
+                child: PauseButton(player: audioPlayer)
             ),
           ],
         ),
@@ -69,14 +70,35 @@ class _SongSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: song.localArtworkUri != null
+              ? Image.file(
+            File(song.localArtworkUri!),
+            width: 52,
+            height: 52,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.music_note_rounded, color: colors.primary),
+              );
+            },
+          )
+              : Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.music_note_rounded, color: colors.primary),
           ),
-          child: Icon(Icons.music_note_rounded, color: colors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(
