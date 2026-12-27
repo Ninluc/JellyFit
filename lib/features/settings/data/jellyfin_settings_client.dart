@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../../../core/domain/models/song.dart';
@@ -30,9 +32,7 @@ class JellyfinSettingsClient {
 
   final Dio _dio;
 
-  Future<List<JellyfinMusicLibrary>> getMusicLibraries(
-    JellyfinSettings settings,
-  ) async {
+  Future<List<JellyfinMusicLibrary>> getMusicLibraries(JellyfinSettings settings) async {
     final baseUrl = JellyfinSettingsValidator.normalizeServerUrl(
       settings.serverUrl,
     );
@@ -89,7 +89,7 @@ class JellyfinSettingsClient {
           'ParentId': settings.musicLibraryId,
           'Recursive': true,
           'IncludeItemTypes': 'Audio',
-          'Fields': 'Genres,MediaSources,ProviderIds,Tags',
+          'Fields': 'Genres,MediaSources,ProviderIds,Tags,ImageTags',
           'StartIndex': startIndex,
           'Limit': pageSize,
           if (itemIds != null) 'Ids': itemIds.join(','),
@@ -157,6 +157,26 @@ class JellyfinSettingsClient {
     );
   }
 
+  Future<Uint8List> downloadArtwork(
+      JellyfinSettings settings,
+      String itemId,
+      String imageType,
+      CancelToken cancelToken,
+      ) async {
+    final baseUrl = JellyfinSettingsValidator.normalizeServerUrl(settings.serverUrl);
+    final response = await _dio.get<ResponseBody>(
+      '$baseUrl/Items/${Uri.encodeComponent(itemId)}/Images/${Uri.encodeComponent(imageType)}',
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: {'Authorization': _authorizationHeader(settings.apiKey)},
+      ),
+      cancelToken: cancelToken,
+    );
+
+    final chunks = await response.data!.stream.toList();
+    return Uint8List.fromList(chunks.expand((x) => x).toList());
+  }
+
   static int? parseBpm(Map<String, dynamic> item) {
     final directValue = _readInt(item['Bpm'] ?? item['BPM'] ?? item['bpm']);
     if (directValue != null && directValue > 0) return directValue;
@@ -176,6 +196,7 @@ class JellyfinSettingsClient {
 
   static Song _mapTrack(Map<String, dynamic> item) {
     final id = item['Id']?.toString() ?? '';
+
     if (id.isEmpty) {
       throw const FormatException(
         'Jellyfin returned an audio item without ID.',

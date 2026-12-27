@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:dio/dio.dart';
 
 import '../../../core/domain/models/song.dart';
@@ -42,7 +43,6 @@ abstract interface class CacheSynchronizer {
 
 abstract interface class CacheNetworkMonitor {
   Future<bool> hasNetwork();
-
   Future<bool> hasWifi();
 }
 
@@ -53,11 +53,11 @@ class CacheSyncService implements CacheSynchronizer {
     required AudioMuseSettingsClient audioMuseClient,
     required AudioFileStore audioFileStore,
     required CacheNetworkMonitor networkMonitor,
-  }) : _cacheRepository = cacheRepository,
-       _jellyfinClient = jellyfinClient,
-       _audioMuseClient = audioMuseClient,
-       _audioFileStore = audioFileStore,
-       _networkMonitor = networkMonitor;
+  })  : _cacheRepository = cacheRepository,
+        _jellyfinClient = jellyfinClient,
+        _audioMuseClient = audioMuseClient,
+        _audioFileStore = audioFileStore,
+        _networkMonitor = networkMonitor;
 
   final CacheRepository _cacheRepository;
   final JellyfinSettingsClient _jellyfinClient;
@@ -70,79 +70,92 @@ class CacheSyncService implements CacheSynchronizer {
     required JellyfinSettings settings,
     required void Function(int completed, int total) onProgress,
   }) async {
-    final validationErrors = JellyfinSettingsValidator.validate(settings);
-    if (validationErrors.isNotEmpty) {
-      return const CacheSyncResult(
-        status: CacheSyncStatus.configurationRequired,
-        completed: 0,
-        total: 0,
-      );
+    final prereqError = await _checkPrerequisites(settings);
+    if (prereqError != null) return prereqError;
+
+    final discoveredSongs = await _fetchDiscoveredSongs(settings);
+    if (discoveredSongs == null) {
+      return const CacheSyncResult(status: CacheSyncStatus.failed, completed: 0, total: 0, errorCode: 'server');
     }
 
+    final cachedRecords = await _fetchCachedRecords();
+    if (cachedRecords == null) {
+      return const CacheSyncResult(status: CacheSyncStatus.failed, completed: 0, total: 0, errorCode: 'storage');
+    }
+
+    final enrichmentResult = await _enrichSongsWithBpm(discoveredSongs, cachedRecords, settings);
+
+    final updateFailures = await _updateExistingCache(enrichmentResult.songs, cachedRecords, settings);
+
+    final downloadResult = await _downloadAndCacheNewSongs(
+      enrichedSongs: enrichmentResult.songs,
+      cachedRecords: cachedRecords,
+      settings: settings,
+      onProgress: onProgress,
+    );
+
+    final allFailures = [...updateFailures, ...downloadResult.failureCodes];
+    if (enrichmentResult.audiomuseFailed) {
+      allFailures.add('audiomuse');
+    }
+
+    return CacheSyncResult(
+      status: allFailures.isEmpty ? CacheSyncStatus.succeeded : CacheSyncStatus.partialFailure,
+      completed: downloadResult.completed,
+      total: downloadResult.total,
+      errorCode: allFailures.isEmpty ? null : allFailures.first,
+    );
+  }
+
+  Future<CacheSyncResult?> _checkPrerequisites(JellyfinSettings settings) async {
+    if (JellyfinSettingsValidator.validate(settings).isNotEmpty) {
+      return const CacheSyncResult(status: CacheSyncStatus.configurationRequired, completed: 0, total: 0);
+    }
     try {
-      if (!await _networkMonitor.hasNetwork()) {
-        return CacheSyncResult(
-          status: CacheSyncStatus.deferredOffline,
-          completed: 0,
-          total: 0,
-        );
+      if (await _networkMonitor.hasNetwork() == false) {
+        return const CacheSyncResult(status: CacheSyncStatus.deferredOffline, completed: 0, total: 0);
       }
-      if (settings.wifiOnlySync && !await _networkMonitor.hasWifi()) {
-        return CacheSyncResult(
-          status: CacheSyncStatus.deferredWifi,
-          completed: 0,
-          total: 0,
-        );
+      if (settings.wifiOnlySync && await _networkMonitor.hasWifi() == false) {
+        return const CacheSyncResult(status: CacheSyncStatus.deferredWifi, completed: 0, total: 0);
       }
     } catch (_) {
-      return const CacheSyncResult(
-        status: CacheSyncStatus.failed,
-        completed: 0,
-        total: 0,
-        errorCode: 'network',
-      );
+      return const CacheSyncResult(status: CacheSyncStatus.failed, completed: 0, total: 0, errorCode: 'network');
     }
+    return null;
+  }
 
-    List<Song> discoveredSongs;
+  Future<List<Song>?> _fetchDiscoveredSongs(JellyfinSettings settings) async {
     try {
-      discoveredSongs = await _jellyfinClient.getMusicTracks(settings);
+      return await _jellyfinClient.getMusicTracks(settings);
     } catch (_) {
-      return CacheSyncResult(
-        status: CacheSyncStatus.failed,
-        completed: 0,
-        total: 0,
-        errorCode: 'server',
-      );
+      return null;
     }
+  }
 
-    Map<String, CachedSongRecord> cachedRecords;
+  Future<Map<String, CachedSongRecord>?> _fetchCachedRecords() async {
     try {
-      cachedRecords = await _availableCachedRecords();
+      return await _availableCachedRecords();
     } catch (_) {
-      return const CacheSyncResult(
-        status: CacheSyncStatus.failed,
-        completed: 0,
-        total: 0,
-        errorCode: 'storage',
-      );
+      return null;
     }
+  }
+
+  Future<({List<Song> songs, bool audiomuseFailed})> _enrichSongsWithBpm(
+      List<Song> discoveredSongs,
+      Map<String, CachedSongRecord> cachedRecords,
+      JellyfinSettings settings,
+      ) async {
     final missingBpmIds = discoveredSongs
-        .where(
-          (song) =>
-              song.bpm == null && cachedRecords[song.itemId]?.song.bpm == null,
-        )
+        .where((song) => song.bpm == null && cachedRecords[song.itemId]?.song.bpm == null)
         .map((song) => song.itemId)
         .toList();
-    final failureCodes = <String>[];
+
     var audiomuseFailed = false;
     var audiomuseBpms = const <String, int>{};
-    if (settings.audioMuse.serverUrl.trim().isNotEmpty &&
-        missingBpmIds.isNotEmpty) {
+
+    if (settings.audioMuse.serverUrl.trim().isNotEmpty && missingBpmIds.isNotEmpty) {
       try {
-        audiomuseBpms = await _audioMuseClient.getBpms(
-          settings.audioMuse,
-          missingBpmIds,
-        );
+        audiomuseBpms = await _audioMuseClient.getBpms(settings.audioMuse, missingBpmIds);
       } catch (_) {
         audiomuseFailed = true;
       }
@@ -151,81 +164,103 @@ class CacheSyncService implements CacheSynchronizer {
     final enrichedSongs = discoveredSongs.map((song) {
       final bpm = resolveTrackBpm(
         jellyfinBpm: song.bpm,
-        audioMuseBpm:
-            audiomuseBpms[song.itemId] ?? cachedRecords[song.itemId]?.song.bpm,
+        audioMuseBpm: audiomuseBpms[song.itemId] ?? cachedRecords[song.itemId]?.song.bpm,
       );
       return bpm == null ? song : _withBpm(song, bpm);
     }).toList();
 
+    return (songs: enrichedSongs, audiomuseFailed: audiomuseFailed);
+  }
+
+  Future<List<String>> _updateExistingCache(
+      List<Song> enrichedSongs,
+      Map<String, CachedSongRecord> cachedRecords,
+      JellyfinSettings settings,
+      ) async {
+    final failures = <String>[];
     for (final song in enrichedSongs) {
       final cachedRecord = cachedRecords[song.itemId];
       if (cachedRecord == null) continue;
       try {
         await _cacheRepository.saveCompletedSong(
-          song: _withAudioUri(song, cachedRecord.song.localAudioUri!),
+          song: _withUris(song, cachedRecord.song.localAudioUri, cachedRecord.song.localArtworkUri),
           libraryId: settings.musicLibraryId,
           downloadedAt: cachedRecord.downloadedAt,
         );
       } catch (_) {
-        failureCodes.add('cache');
+        failures.add('cache_update');
       }
     }
+    return failures;
+  }
 
-    final uncachedSongs = enrichedSongs
-        .where((song) => !cachedRecords.containsKey(song.itemId))
-        .toList();
+  Future<({int completed, int total, List<String> failureCodes})> _downloadAndCacheNewSongs({
+    required List<Song> enrichedSongs,
+    required Map<String, CachedSongRecord> cachedRecords,
+    required JellyfinSettings settings,
+    required void Function(int completed, int total) onProgress,
+  }) async {
+    final uncachedSongs = enrichedSongs.where((song) => cachedRecords.containsKey(song.itemId) == false).toList();
     var completed = 0;
-    onProgress(completed, uncachedSongs.length);
+    final failureCodes = <String>[];
+
+    onProgress(0, uncachedSongs.length);
 
     for (final song in uncachedSongs) {
-      String? audioUri;
-      var failureCode = 'download';
-      try {
-        final download = await _jellyfinClient.downloadTrack(
-          settings,
-          song.itemId,
-          CancelToken(),
-        );
-        failureCode = 'storage';
-        audioUri = await _audioFileStore.saveStream(
-          cacheLocation: settings.cacheLocation,
-          itemId: song.itemId,
-          extension: song.audioExtension ?? '',
-          bytes: download.bytes,
-          expectedBytes: download.contentLength,
-        );
-        failureCode = 'cache';
-        await _cacheRepository.saveCompletedSong(
-          song: _withAudioUri(song, audioUri),
-          libraryId: settings.musicLibraryId,
-          downloadedAt: DateTime.now(),
-        );
-      } on FormatException {
-        failureCodes.add('download');
-        if (audioUri != null) {
-          await _audioFileStore.delete(audioUri);
-        }
-      } catch (_) {
-        failureCodes.add(failureCode);
-        if (audioUri != null) {
-          await _audioFileStore.delete(audioUri);
-        }
-      } finally {
-        completed++;
-        onProgress(completed, uncachedSongs.length);
+      final error = await _downloadAndSaveSingleSong(song, settings);
+      if (error != null) {
+        failureCodes.add(error);
       }
+      completed++;
+      onProgress(completed, uncachedSongs.length);
     }
 
-    if (audiomuseFailed) failureCodes.add('audiomuse');
+    return (completed: completed, total: uncachedSongs.length, failureCodes: failureCodes);
+  }
 
-    return CacheSyncResult(
-      status: failureCodes.isEmpty
-          ? CacheSyncStatus.succeeded
-          : CacheSyncStatus.partialFailure,
-      completed: completed,
-      total: uncachedSongs.length,
-      errorCode: failureCodes.isEmpty ? null : failureCodes.first,
-    );
+  Future<String?> _downloadAndSaveSingleSong(Song song, JellyfinSettings settings) async {
+    String? audioUri;
+    String? artworkUri;
+    var failureCode = 'download';
+
+    try {
+      final download = await _jellyfinClient.downloadTrack(settings, song.itemId, CancelToken());
+      failureCode = 'storage';
+      audioUri = await _audioFileStore.saveStream(
+        cacheLocation: settings.cacheLocation,
+        itemId: song.itemId,
+        extension: song.audioExtension ?? 'mp3',
+        bytes: download.bytes,
+        expectedBytes: download.contentLength,
+      );
+
+      try {
+        final artworkBytes = await _jellyfinClient.downloadArtwork(settings, song.itemId, 'Primary', CancelToken());
+
+        if (artworkBytes.length >= 500) {
+          final artworkPath = '${settings.cacheLocation}/${song.itemId}_artwork.jpg';
+          final artworkFile = File(artworkPath);
+          await artworkFile.parent.create(recursive: true);
+          await artworkFile.writeAsBytes(artworkBytes);
+          artworkUri = artworkFile.path;
+        }
+      } catch (_) {
+      }
+
+      failureCode = 'cache';
+      await _cacheRepository.saveCompletedSong(
+        song: _withUris(song, audioUri, artworkUri),
+        libraryId: settings.musicLibraryId,
+        downloadedAt: DateTime.now(),
+      );
+
+      return null;
+    } catch (_) {
+      if (audioUri != null) {
+        await _audioFileStore.delete(audioUri);
+      }
+      return failureCode;
+    }
   }
 
   Future<Map<String, CachedSongRecord>> _availableCachedRecords() async {
@@ -253,10 +288,11 @@ class CacheSyncService implements CacheSynchronizer {
       bpm: bpm,
       audioExtension: song.audioExtension,
       localAudioUri: song.localAudioUri,
+      localArtworkUri: song.localArtworkUri,
     );
   }
 
-  Song _withAudioUri(Song song, String audioUri) {
+  Song _withUris(Song song, String? audioUri, String? artworkUri) {
     return Song(
       itemId: song.itemId,
       title: song.title,
@@ -267,6 +303,7 @@ class CacheSyncService implements CacheSynchronizer {
       bpm: song.bpm,
       audioExtension: song.audioExtension,
       localAudioUri: audioUri,
+      localArtworkUri: artworkUri,
     );
   }
 }

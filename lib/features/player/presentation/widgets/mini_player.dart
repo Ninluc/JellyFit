@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:jellyfit/features/player/presentation/widgets/pause_button.dart';
 
 import '../../../../app/providers/selected_song_provider.dart';
 import '../../../../core/domain/models/song.dart';
@@ -7,6 +9,7 @@ import '../providers/offline_audio_player_provider.dart';
 import '../../../../l10n/app_localizations.dart';
 
 class MiniPlayer extends ConsumerWidget {
+
   const MiniPlayer({required this.onOpen, super.key});
 
   final VoidCallback onOpen;
@@ -16,6 +19,7 @@ class MiniPlayer extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final localizations = AppLocalizations.of(context)!;
     final song = ref.watch(selectedSongProvider);
+    final audioPlayer = ref.watch(offlineAudioPlayerProvider);
 
     return SafeArea(
       top: false,
@@ -44,31 +48,10 @@ class MiniPlayer extends ConsumerWidget {
             ),
             const SizedBox(width: 8),
             SizedBox(
-              key: const ValueKey('mini-player-pause'),
-              width: 88,
-              height: 88,
-              child: IconButton.filled(
-                tooltip: localizations.pause,
-                onPressed: () async {
-                  try {
-                    await ref.read(offlineAudioPlayerProvider).pause();
-                  } catch (_) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(localizations.cachedPlaybackFailed),
-                        ),
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(Icons.pause_rounded, size: 46),
-                style: IconButton.styleFrom(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                ),
-              ),
+                key: const ValueKey('mini-player-pause'),
+                width: 88,
+                height: 88,
+                child: PauseButton(player: audioPlayer)
             ),
           ],
         ),
@@ -87,14 +70,35 @@ class _SongSummary extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            color: colors.primaryContainer,
-            borderRadius: BorderRadius.circular(12),
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: song.localArtworkUri != null
+              ? Image.file(
+            File(song.localArtworkUri!),
+            width: 52,
+            height: 52,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: colors.primaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(Icons.music_note_rounded, color: colors.primary),
+              );
+            },
+          )
+              : Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(Icons.music_note_rounded, color: colors.primary),
           ),
-          child: Icon(Icons.music_note_rounded, color: colors.primary),
         ),
         const SizedBox(width: 12),
         Expanded(

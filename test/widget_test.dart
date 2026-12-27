@@ -85,7 +85,7 @@ void main() {
     expect(pauseButton.width, greaterThanOrEqualTo(88));
     expect(pauseButton.height, greaterThanOrEqualTo(88));
 
-    await tester.tap(find.byTooltip('Pause'));
+    await tester.tap(find.byKey(const ValueKey('mini-player-pause')));
     await tester.pump();
     expect(find.byType(SnackBar), findsNothing);
   });

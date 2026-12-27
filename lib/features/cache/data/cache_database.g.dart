@@ -98,6 +98,17 @@ class $CachedTracksTable extends CachedTracks
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _localArtworkUriMeta = const VerificationMeta(
+    'localArtworkUri',
+  );
+  @override
+  late final GeneratedColumn<String> localArtworkUri = GeneratedColumn<String>(
+    'local_artwork_uri',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _downloadedAtMicrosMeta =
       const VerificationMeta('downloadedAtMicros');
   @override
@@ -134,6 +145,7 @@ class $CachedTracksTable extends CachedTracks
     durationSeconds,
     bpm,
     localAudioUri,
+    localArtworkUri,
     downloadedAtMicros,
     completed,
   ];
@@ -223,6 +235,15 @@ class $CachedTracksTable extends CachedTracks
     } else if (isInserting) {
       context.missing(_localAudioUriMeta);
     }
+    if (data.containsKey('local_artwork_uri')) {
+      context.handle(
+        _localArtworkUriMeta,
+        localArtworkUri.isAcceptableOrUnknown(
+          data['local_artwork_uri']!,
+          _localArtworkUriMeta,
+        ),
+      );
+    }
     if (data.containsKey('downloaded_at_micros')) {
       context.handle(
         _downloadedAtMicrosMeta,
@@ -285,6 +306,10 @@ class $CachedTracksTable extends CachedTracks
         DriftSqlType.string,
         data['${effectivePrefix}local_audio_uri'],
       )!,
+      localArtworkUri: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_artwork_uri'],
+      ),
       downloadedAtMicros: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}downloaded_at_micros'],
@@ -312,6 +337,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
   final int? durationSeconds;
   final int? bpm;
   final String localAudioUri;
+  final String? localArtworkUri;
   final int downloadedAtMicros;
   final bool completed;
   const CachedTrack({
@@ -324,6 +350,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
     this.durationSeconds,
     this.bpm,
     required this.localAudioUri,
+    this.localArtworkUri,
     required this.downloadedAtMicros,
     required this.completed,
   });
@@ -343,6 +370,9 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
       map['bpm'] = Variable<int>(bpm);
     }
     map['local_audio_uri'] = Variable<String>(localAudioUri);
+    if (!nullToAbsent || localArtworkUri != null) {
+      map['local_artwork_uri'] = Variable<String>(localArtworkUri);
+    }
     map['downloaded_at_micros'] = Variable<int>(downloadedAtMicros);
     map['completed'] = Variable<bool>(completed);
     return map;
@@ -361,6 +391,9 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
           : Value(durationSeconds),
       bpm: bpm == null && nullToAbsent ? const Value.absent() : Value(bpm),
       localAudioUri: Value(localAudioUri),
+      localArtworkUri: localArtworkUri == null && nullToAbsent
+          ? const Value.absent()
+          : Value(localArtworkUri),
       downloadedAtMicros: Value(downloadedAtMicros),
       completed: Value(completed),
     );
@@ -381,6 +414,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
       durationSeconds: serializer.fromJson<int?>(json['durationSeconds']),
       bpm: serializer.fromJson<int?>(json['bpm']),
       localAudioUri: serializer.fromJson<String>(json['localAudioUri']),
+      localArtworkUri: serializer.fromJson<String?>(json['localArtworkUri']),
       downloadedAtMicros: serializer.fromJson<int>(json['downloadedAtMicros']),
       completed: serializer.fromJson<bool>(json['completed']),
     );
@@ -398,6 +432,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
       'durationSeconds': serializer.toJson<int?>(durationSeconds),
       'bpm': serializer.toJson<int?>(bpm),
       'localAudioUri': serializer.toJson<String>(localAudioUri),
+      'localArtworkUri': serializer.toJson<String?>(localArtworkUri),
       'downloadedAtMicros': serializer.toJson<int>(downloadedAtMicros),
       'completed': serializer.toJson<bool>(completed),
     };
@@ -413,6 +448,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
     Value<int?> durationSeconds = const Value.absent(),
     Value<int?> bpm = const Value.absent(),
     String? localAudioUri,
+    Value<String?> localArtworkUri = const Value.absent(),
     int? downloadedAtMicros,
     bool? completed,
   }) => CachedTrack(
@@ -427,6 +463,9 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
         : this.durationSeconds,
     bpm: bpm.present ? bpm.value : this.bpm,
     localAudioUri: localAudioUri ?? this.localAudioUri,
+    localArtworkUri: localArtworkUri.present
+        ? localArtworkUri.value
+        : this.localArtworkUri,
     downloadedAtMicros: downloadedAtMicros ?? this.downloadedAtMicros,
     completed: completed ?? this.completed,
   );
@@ -445,6 +484,9 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
       localAudioUri: data.localAudioUri.present
           ? data.localAudioUri.value
           : this.localAudioUri,
+      localArtworkUri: data.localArtworkUri.present
+          ? data.localArtworkUri.value
+          : this.localArtworkUri,
       downloadedAtMicros: data.downloadedAtMicros.present
           ? data.downloadedAtMicros.value
           : this.downloadedAtMicros,
@@ -464,6 +506,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
           ..write('durationSeconds: $durationSeconds, ')
           ..write('bpm: $bpm, ')
           ..write('localAudioUri: $localAudioUri, ')
+          ..write('localArtworkUri: $localArtworkUri, ')
           ..write('downloadedAtMicros: $downloadedAtMicros, ')
           ..write('completed: $completed')
           ..write(')'))
@@ -481,6 +524,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
     durationSeconds,
     bpm,
     localAudioUri,
+    localArtworkUri,
     downloadedAtMicros,
     completed,
   );
@@ -497,6 +541,7 @@ class CachedTrack extends DataClass implements Insertable<CachedTrack> {
           other.durationSeconds == this.durationSeconds &&
           other.bpm == this.bpm &&
           other.localAudioUri == this.localAudioUri &&
+          other.localArtworkUri == this.localArtworkUri &&
           other.downloadedAtMicros == this.downloadedAtMicros &&
           other.completed == this.completed);
 }
@@ -511,6 +556,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
   final Value<int?> durationSeconds;
   final Value<int?> bpm;
   final Value<String> localAudioUri;
+  final Value<String?> localArtworkUri;
   final Value<int> downloadedAtMicros;
   final Value<bool> completed;
   final Value<int> rowid;
@@ -524,6 +570,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
     this.durationSeconds = const Value.absent(),
     this.bpm = const Value.absent(),
     this.localAudioUri = const Value.absent(),
+    this.localArtworkUri = const Value.absent(),
     this.downloadedAtMicros = const Value.absent(),
     this.completed = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -538,6 +585,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
     this.durationSeconds = const Value.absent(),
     this.bpm = const Value.absent(),
     required String localAudioUri,
+    this.localArtworkUri = const Value.absent(),
     required int downloadedAtMicros,
     this.completed = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -559,6 +607,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
     Expression<int>? durationSeconds,
     Expression<int>? bpm,
     Expression<String>? localAudioUri,
+    Expression<String>? localArtworkUri,
     Expression<int>? downloadedAtMicros,
     Expression<bool>? completed,
     Expression<int>? rowid,
@@ -573,6 +622,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
       if (durationSeconds != null) 'duration_seconds': durationSeconds,
       if (bpm != null) 'bpm': bpm,
       if (localAudioUri != null) 'local_audio_uri': localAudioUri,
+      if (localArtworkUri != null) 'local_artwork_uri': localArtworkUri,
       if (downloadedAtMicros != null)
         'downloaded_at_micros': downloadedAtMicros,
       if (completed != null) 'completed': completed,
@@ -590,6 +640,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
     Value<int?>? durationSeconds,
     Value<int?>? bpm,
     Value<String>? localAudioUri,
+    Value<String?>? localArtworkUri,
     Value<int>? downloadedAtMicros,
     Value<bool>? completed,
     Value<int>? rowid,
@@ -604,6 +655,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
       durationSeconds: durationSeconds ?? this.durationSeconds,
       bpm: bpm ?? this.bpm,
       localAudioUri: localAudioUri ?? this.localAudioUri,
+      localArtworkUri: localArtworkUri ?? this.localArtworkUri,
       downloadedAtMicros: downloadedAtMicros ?? this.downloadedAtMicros,
       completed: completed ?? this.completed,
       rowid: rowid ?? this.rowid,
@@ -640,6 +692,9 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
     if (localAudioUri.present) {
       map['local_audio_uri'] = Variable<String>(localAudioUri.value);
     }
+    if (localArtworkUri.present) {
+      map['local_artwork_uri'] = Variable<String>(localArtworkUri.value);
+    }
     if (downloadedAtMicros.present) {
       map['downloaded_at_micros'] = Variable<int>(downloadedAtMicros.value);
     }
@@ -664,6 +719,7 @@ class CachedTracksCompanion extends UpdateCompanion<CachedTrack> {
           ..write('durationSeconds: $durationSeconds, ')
           ..write('bpm: $bpm, ')
           ..write('localAudioUri: $localAudioUri, ')
+          ..write('localArtworkUri: $localArtworkUri, ')
           ..write('downloadedAtMicros: $downloadedAtMicros, ')
           ..write('completed: $completed, ')
           ..write('rowid: $rowid')
@@ -694,6 +750,7 @@ typedef $$CachedTracksTableCreateCompanionBuilder =
       Value<int?> durationSeconds,
       Value<int?> bpm,
       required String localAudioUri,
+      Value<String?> localArtworkUri,
       required int downloadedAtMicros,
       Value<bool> completed,
       Value<int> rowid,
@@ -709,6 +766,7 @@ typedef $$CachedTracksTableUpdateCompanionBuilder =
       Value<int?> durationSeconds,
       Value<int?> bpm,
       Value<String> localAudioUri,
+      Value<String?> localArtworkUri,
       Value<int> downloadedAtMicros,
       Value<bool> completed,
       Value<int> rowid,
@@ -765,6 +823,11 @@ class $$CachedTracksTableFilterComposer
 
   ColumnFilters<String> get localAudioUri => $composableBuilder(
     column: $table.localAudioUri,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localArtworkUri => $composableBuilder(
+    column: $table.localArtworkUri,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -833,6 +896,11 @@ class $$CachedTracksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get localArtworkUri => $composableBuilder(
+    column: $table.localArtworkUri,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get downloadedAtMicros => $composableBuilder(
     column: $table.downloadedAtMicros,
     builder: (column) => ColumnOrderings(column),
@@ -881,6 +949,11 @@ class $$CachedTracksTableAnnotationComposer
 
   GeneratedColumn<String> get localAudioUri => $composableBuilder(
     column: $table.localAudioUri,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localArtworkUri => $composableBuilder(
+    column: $table.localArtworkUri,
     builder: (column) => column,
   );
 
@@ -933,6 +1006,7 @@ class $$CachedTracksTableTableManager
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 Value<String> localAudioUri = const Value.absent(),
+                Value<String?> localArtworkUri = const Value.absent(),
                 Value<int> downloadedAtMicros = const Value.absent(),
                 Value<bool> completed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -946,6 +1020,7 @@ class $$CachedTracksTableTableManager
                 durationSeconds: durationSeconds,
                 bpm: bpm,
                 localAudioUri: localAudioUri,
+                localArtworkUri: localArtworkUri,
                 downloadedAtMicros: downloadedAtMicros,
                 completed: completed,
                 rowid: rowid,
@@ -961,6 +1036,7 @@ class $$CachedTracksTableTableManager
                 Value<int?> durationSeconds = const Value.absent(),
                 Value<int?> bpm = const Value.absent(),
                 required String localAudioUri,
+                Value<String?> localArtworkUri = const Value.absent(),
                 required int downloadedAtMicros,
                 Value<bool> completed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -974,6 +1050,7 @@ class $$CachedTracksTableTableManager
                 durationSeconds: durationSeconds,
                 bpm: bpm,
                 localAudioUri: localAudioUri,
+                localArtworkUri: localArtworkUri,
                 downloadedAtMicros: downloadedAtMicros,
                 completed: completed,
                 rowid: rowid,

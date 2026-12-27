@@ -13,6 +13,7 @@ class CachedTracks extends Table {
   IntColumn get durationSeconds => integer().nullable()();
   IntColumn get bpm => integer().nullable()();
   TextColumn get localAudioUri => text()();
+  TextColumn get localArtworkUri => text().nullable()();
   IntColumn get downloadedAtMicros => integer()();
   BoolColumn get completed => boolean().withDefault(const Constant(false))();
 
@@ -27,5 +28,5 @@ class CacheDatabase extends _$CacheDatabase {
   CacheDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 }

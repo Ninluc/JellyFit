@@ -9,6 +9,7 @@ class Song {
     this.bpm,
     this.audioExtension,
     this.localAudioUri,
+    this.localArtworkUri,
   });
 
   final String itemId;
@@ -20,6 +21,7 @@ class Song {
   final int? bpm;
   final String? audioExtension;
   final String? localAudioUri;
+  final String? localArtworkUri;
 
   bool get isCached => localAudioUri != null;
 }
