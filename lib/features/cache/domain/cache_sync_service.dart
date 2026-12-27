@@ -234,20 +234,14 @@ class CacheSyncService implements CacheSynchronizer {
         expectedBytes: download.contentLength,
       );
 
-      try {
-        final artworkBytes = await _jellyfinClient.downloadArtwork(settings, song.itemId, 'Primary', CancelToken());
+      final artworkBytes = await _jellyfinClient.downloadArtwork(settings, song.itemId, 'Primary', CancelToken());
 
-        if (artworkBytes.length >= 500) {
-          final artworkPath = '${settings.cacheLocation}/${song.itemId}_artwork.jpg';
-          final artworkFile = File(artworkPath);
-          await artworkFile.parent.create(recursive: true);
-          await artworkFile.writeAsBytes(artworkBytes);
-          artworkUri = artworkFile.path;
-        } else {
-          print('Artwork invalide ou inexistant pour ${song.itemId} (${artworkBytes.length} bytes)');
-        }
-      } catch (e) {
-        print('Échec du téléchargement de l\'artwork pour ${song.itemId}: $e');
+      if (artworkBytes.length >= 500) {
+        final artworkPath = '${settings.cacheLocation}/${song.itemId}_artwork.jpg';
+        final artworkFile = File(artworkPath);
+        await artworkFile.parent.create(recursive: true);
+        await artworkFile.writeAsBytes(artworkBytes);
+        artworkUri = artworkFile.path;
       }
 
       failureCode = 'cache';
