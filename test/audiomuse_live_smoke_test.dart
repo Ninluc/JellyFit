@@ -49,22 +49,49 @@ void main() {
         ).getMusicTracks(jellyfinSettings, itemIds: ids);
         final audioMuseBpms = await AudioMuseSettingsClient(
           dio: Dio(),
-        ).getBpms(audioMuseSettings, ids);
+        ).getBpms(audioMuseSettings, jellyfinTracks);
         final jellyfinById = {
           for (final song in jellyfinTracks) song.itemId: song,
         };
         expect(jellyfinById.keys.toSet(), containsAll(ids));
 
+        // ignore: avoid_print
+        print('Jellyfin tracks: ${jellyfinTracks.length}');
+        // ignore: avoid_print
+        print('AudioMuse BPMs: ${audioMuseBpms.length}');
+
         final resolvedBpms = <String, int>{};
-        for (final id in ids) {
-          final bpm = resolveTrackBpm(
-            jellyfinBpm: jellyfinById[id]?.bpm,
-            audioMuseBpm: audioMuseBpms[id],
-          );
-          if (bpm != null) resolvedBpms[id] = bpm;
-          if (jellyfinById[id]?.bpm != null && audioMuseBpms.containsKey(id)) {
-            expect(bpm, jellyfinById[id]!.bpm);
+        for (final song in jellyfinTracks) {
+          final artistKey = song.artist.toLowerCase().trim();
+          final titleKey = song.title.toLowerCase().trim();
+          final matchKey = '$artistKey|$titleKey';
+
+          // Try exact match first
+          var audioMuseBpm = audioMuseBpms[matchKey];
+
+          // If no exact match, try fuzzy matching
+          if (audioMuseBpm == null) {
+            // Look for tracks where the title contains both artist and title
+            for (final entry in audioMuseBpms.entries) {
+              final amKey = entry.key;
+              // Check if the AudioMuse title contains both the Jellyfin title and artist
+              if (amKey.contains(titleKey) && amKey.contains(artistKey)) {
+                audioMuseBpm = entry.value;
+                break;
+              }
+            }
           }
+
+          final bpm = resolveTrackBpm(
+            jellyfinBpm: song.bpm,
+            audioMuseBpm: audioMuseBpm,
+          );
+          if (bpm != null) resolvedBpms[song.itemId] = bpm;
+          if (song.bpm != null && audioMuseBpm != null) {
+            expect(bpm, song.bpm);
+          }
+          // ignore: avoid_print
+          print('${song.title}: Jellyfin=${song.bpm ?? '-'}, AudioMuse=$audioMuseBpm, Final=$bpm, id=${song.itemId}');
         }
         expect(resolvedBpms, isNotEmpty);
       } catch (_) {

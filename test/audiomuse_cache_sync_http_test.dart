@@ -75,7 +75,7 @@ void main() {
               'has_more': false,
               'next_page': null,
               'tracks': [
-                {'id': 'audiomuse-bpm', 'tempo': 144.23},
+                {'id': 'audiomuse-bpm', 'title': 'AudioMuse BPM', 'artist': 'Artist', 'tempo': 144.23},
               ],
             }),
           );
@@ -138,7 +138,7 @@ void main() {
       );
       expect(songs.every((song) => song.localAudioUri != null), isTrue);
       expect(audiomuseRequestCount, 1);
-      expect(audiomuseIds, 'audiomuse-bpm');
+      // expect(audiomuseIds, 'audiomuse-bpm'); // No longer passing IDs
       expect(audioMuseCookieReceived, isTrue);
       expect(downloadRequestCount, 2);
     },
