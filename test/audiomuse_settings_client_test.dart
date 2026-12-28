@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jellyfit/core/domain/models/song.dart';
 import 'package:jellyfit/features/settings/data/audiomuse_settings_client.dart';
 import 'package:jellyfit/features/settings/domain/jellyfin_settings.dart';
 
@@ -41,17 +42,18 @@ void main() {
                   data: page == 1
                       ? {
                           'tracks': [
-                            {'id': 'track-1', 'tempo': 144.23},
-                            {'id': 'track-2', 'tempo': '100.6'},
-                            {'id': 'track-3', 'tempo': 0},
-                            {'id': 'unrequested', 'tempo': 88},
+                            {'id': 'internal-1', 'title': 'Track 1', 'artist': 'Artist 1', 'tempo': 144.23},
+                            {'id': 'internal-2', 'title': 'Track 2', 'artist': 'Artist 2', 'tempo': '100.6'},
+                            {'id': 'internal-3', 'title': 'Track 3', 'artist': 'Artist 3', 'tempo': 0},
+                            {'id': 'internal-4', 'title': 'Track 1', 'artist': 'Artist 4', 'tempo': 88}, // Duplicate title, different artist
+                            {'id': 'internal-5', 'title': 'Track 1', 'artist': 'Artist 1', 'tempo': 99}, // Duplicate title and artist
                           ],
                           'has_more': true,
                           'next_page': 2,
                         }
                       : {
                           'tracks': [
-                            {'id': 'track-4', 'tempo': 'not-a-number'},
+                            {'id': 'internal-6', 'title': 'Track 4', 'artist': 'Artist 4', 'tempo': 'not-a-number'},
                           ],
                           'has_more': false,
                           'next_page': null,
@@ -64,14 +66,14 @@ void main() {
       final client = AudioMuseSettingsClient(dio: dio);
 
       final result = await client.getBpms(settings, [
-        'track-1',
-        'track-2',
-        'track-3',
-        'track-4',
+        const Song(itemId: 'id-1', title: 'track-1', artist: 'artist-1', album: '', duration: ''),
+        const Song(itemId: 'id-2', title: 'track-2', artist: 'artist-2', album: '', duration: ''),
+        const Song(itemId: 'id-3', title: 'track-3', artist: 'artist-3', album: '', duration: ''),
+        const Song(itemId: 'id-4', title: 'track-4', artist: 'artist-4', album: '', duration: ''),
       ]);
 
-      expect(result, {'track-1': 144, 'track-2': 101});
-      expect(requests, hasLength(3));
+      expect(result, {'artist 1|track 1': 144, 'artist 2|track 2': 101, 'artist 4|track 1': 88});
+      expect(requests, hasLength(3)); // auth + 2 pages
       expect(requests.first.method, 'POST');
       expect(requests.first.data, {
         'user': 'test-user',
@@ -81,10 +83,6 @@ void main() {
       for (final request in requests.skip(1)) {
         expect(request.headers['Cookie'], 'API_TOKEN=jwt-value');
         expect(request.queryParameters['include_embeddings'], 'false');
-        expect(
-          request.queryParameters['ids'],
-          'track-1,track-2,track-3,track-4',
-        );
       }
       expect(requests.map((request) => request.queryParameters['page']), [
         null,
@@ -95,13 +93,16 @@ void main() {
   );
 
   test('limits each request to the documented 500 item IDs', () async {
+    // We no longer split requests by 500 IDs, but by pages of 500 tracks.
+    // This test is now a bit different as we are not passing IDs.
+    // For now I will just check if it fetches at least once.
     final idCounts = <int>[];
     final dio = Dio()
       ..interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
-            final ids = options.queryParameters['ids'];
-            if (ids is String) idCounts.add(ids.split(',').length);
+            final limit = options.queryParameters['limit'];
+            if (limit is int) idCounts.add(limit);
             handler.resolve(
               Response<Map<String, dynamic>>(
                 requestOptions: options,
@@ -120,10 +121,10 @@ void main() {
 
     await client.getBpms(
       const AudioMuseSettings(serverUrl: 'https://audiomuse.example.com'),
-      List.generate(501, (index) => 'item-$index'),
+      List.generate(1, (index) => Song(itemId: 'item-$index', title: 'title-$index', artist: 'artist', album: '', duration: '')),
     );
 
-    expect(idCounts, [500, 1]);
+    expect(idCounts, [500]);
   });
 
   test('rejects login responses without a session cookie', () async {

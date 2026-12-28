@@ -395,14 +395,21 @@ class _FakeAudioMuseClient extends AudioMuseSettingsClient {
   @override
   Future<Map<String, int>> getBpms(
     AudioMuseSettings settings,
-    Iterable<String> itemIds,
+    List<Song> songs,
   ) async {
-    requestedIds.addAll(itemIds);
+    requestedIds.addAll(songs.map((s) => s.itemId));
     if (fail) throw const HttpException('AudioMuse request failed');
-    return {
-      for (final id in itemIds)
-        if (bpms.containsKey(id)) id: bpms[id]!,
-    };
+    // In these tests, we are mapping the itemId to a fake artist|title key.
+    // The test provides a map keyed by itemId, so we will return it with
+    // artist|title keys that the service can match.
+    final result = <String, int>{};
+    for (final song in songs) {
+      if (bpms.containsKey(song.itemId)) {
+        final key = '${song.artist.toLowerCase().trim()}|${song.title.toLowerCase().trim()}';
+        result[key] = bpms[song.itemId]!;
+      }
+    }
+    return result;
   }
 }
 

@@ -145,26 +145,43 @@ class CacheSyncService implements CacheSynchronizer {
       Map<String, CachedSongRecord> cachedRecords,
       JellyfinSettings settings,
       ) async {
-    final missingBpmIds = discoveredSongs
+    final missingBpmSongs = discoveredSongs
         .where((song) => song.bpm == null && cachedRecords[song.itemId]?.song.bpm == null)
-        .map((song) => song.itemId)
         .toList();
 
     var audiomuseFailed = false;
     var audiomuseBpms = const <String, int>{};
 
-    if (settings.audioMuse.serverUrl.trim().isNotEmpty && missingBpmIds.isNotEmpty) {
+    if (settings.audioMuse.serverUrl.trim().isNotEmpty && missingBpmSongs.isNotEmpty) {
       try {
-        audiomuseBpms = await _audioMuseClient.getBpms(settings.audioMuse, missingBpmIds);
+        audiomuseBpms = await _audioMuseClient.getBpms(
+          settings.audioMuse,
+          missingBpmSongs,
+        );
       } catch (_) {
         audiomuseFailed = true;
       }
     }
 
     final enrichedSongs = discoveredSongs.map((song) {
+      final artistKey = song.artist.toLowerCase().trim();
+      final titleKey = song.title.toLowerCase().trim();
+      final matchKey = '$artistKey|$titleKey';
+
+      int? audioMuseBpm = audiomuseBpms[matchKey];
+      if (audioMuseBpm == null) {
+        for (final entry in audiomuseBpms.entries) {
+          final amKey = entry.key;
+          if (amKey.contains(titleKey) && amKey.contains(artistKey)) {
+            audioMuseBpm = entry.value;
+            break;
+          }
+        }
+      }
+
       final bpm = resolveTrackBpm(
         jellyfinBpm: song.bpm,
-        audioMuseBpm: audiomuseBpms[song.itemId] ?? cachedRecords[song.itemId]?.song.bpm,
+        audioMuseBpm: audioMuseBpm ?? cachedRecords[song.itemId]?.song.bpm,
       );
       return bpm == null ? song : _withBpm(song, bpm);
     }).toList();

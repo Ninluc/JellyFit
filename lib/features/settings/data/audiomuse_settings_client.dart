@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 
+import '../../../core/domain/models/song.dart';
 import '../domain/jellyfin_settings.dart';
 
 class AudioMuseSettingsClient {
@@ -41,7 +42,7 @@ class AudioMuseSettingsClient {
 
   Future<Map<String, int>> getBpms(
     AudioMuseSettings settings,
-    Iterable<String> itemIds,
+    List<Song> songs,
   ) async {
     final validationErrors = JellyfinSettingsValidator.validateAudioMuse(
       settings,
@@ -50,56 +51,54 @@ class AudioMuseSettingsClient {
       throw const FormatException('AudioMuse settings are incomplete.');
     }
 
-    final ids = itemIds.map((id) => id.trim()).where((id) => id.isNotEmpty);
-    final uniqueIds = ids.toSet().toList()..sort();
-    if (uniqueIds.isEmpty) return const {};
-
     final baseUrl = _normalizeServerUrl(settings.serverUrl);
     final cookie = await _authenticate(baseUrl, settings);
     final bpms = <String, int>{};
-    for (
-      var start = 0;
-      start < uniqueIds.length;
-      start += _maximumIdsPerRequest
-    ) {
-      final end = (start + _maximumIdsPerRequest).clamp(0, uniqueIds.length);
-      final batch = uniqueIds.sublist(start, end);
-      var page = 1;
-      final visitedPages = <int>{};
-      while (true) {
-        if (!visitedPages.add(page)) {
-          throw const FormatException('AudioMuse returned a repeated page.');
-        }
-        final response = await _dio.get<Map<String, dynamic>>(
-          '$baseUrl/api/sync',
-          queryParameters: {
-            'ids': batch.join(','),
-            'include_embeddings': 'false',
-            'page': page,
-            'limit': _maximumIdsPerRequest,
-          },
-          options: _requestOptions(cookie),
-        );
-        final body = response.data;
-        final tracks = _readTracks(body);
-        for (final track in tracks) {
-          final id = track['id']?.toString();
-          final bpm = _parseTempo(track['tempo']);
-          if (id != null && batch.contains(id) && bpm != null) {
-            bpms[id] = bpm;
-          }
-        }
+    var page = 1;
+    final visitedPages = <int>{};
 
-        if (body?['has_more'] != true) break;
-        final nextPage = _readInt(body?['next_page']);
-        if (nextPage == null || nextPage <= page) {
-          throw const FormatException(
-            'AudioMuse returned an invalid next page.',
-          );
-        }
-        page = nextPage;
+    while (true) {
+      if (!visitedPages.add(page)) {
+        throw const FormatException('AudioMuse returned a repeated page.');
       }
+
+      final response = await _dio.get<Map<String, dynamic>>(
+        '$baseUrl/api/sync',
+        queryParameters: {
+          'include_embeddings': 'false',
+          'page': page,
+          'limit': _maximumIdsPerRequest,
+        },
+        options: _requestOptions(cookie),
+      );
+
+      final body = response.data;
+      final tracks = _readTracks(body);
+
+      for (final track in tracks) {
+        final title = track['title']?.toString().toLowerCase().trim();
+        final artist = track['artist']?.toString().toLowerCase().trim();
+        final tempoValue = track['tempo'];
+        final bpm = _parseTempo(tempoValue);
+
+        if (title == null || artist == null || bpm == null) continue;
+
+        final key = '$artist|$title';
+        // If we have multiple tracks with the same artist and title,
+        // we only keep the first one for simplicity, or we could keep the most popular.
+        if (!bpms.containsKey(key)) {
+          bpms[key] = bpm;
+        }
+      }
+
+      if (body?['has_more'] != true) break;
+      final nextPage = _readInt(body?['next_page']);
+      if (nextPage == null || nextPage <= page) {
+        throw const FormatException('AudioMuse returned an invalid next page.');
+      }
+      page = nextPage;
     }
+
     return bpms;
   }
 
@@ -148,7 +147,7 @@ class AudioMuseSettingsClient {
       headers: {
         'Accept': 'application/json',
         'X-Requested-With': 'XMLHttpRequest',
-        'Cookie': ?cookie,
+        'Cookie': cookie,
       },
       validateStatus: (status) =>
           status != null && status >= 200 && status < 300,
