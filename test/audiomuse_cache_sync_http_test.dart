@@ -26,7 +26,6 @@ void main() {
       });
 
       var audiomuseRequestCount = 0;
-      var audiomuseIds = '';
       var audioMuseCookieReceived = false;
       var downloadRequestCount = 0;
       final serverSubscription = server.listen((request) async {
@@ -64,7 +63,6 @@ void main() {
           request.response.write(jsonEncode({'success': true}));
         } else if (request.method == 'GET' && path == '/api/sync') {
           audiomuseRequestCount++;
-          audiomuseIds = request.uri.queryParameters['ids'] ?? '';
           expect(request.uri.queryParameters['include_embeddings'], 'false');
           audioMuseCookieReceived =
               request.headers.value(HttpHeaders.cookieHeader) ==
@@ -138,7 +136,6 @@ void main() {
       );
       expect(songs.every((song) => song.localAudioUri != null), isTrue);
       expect(audiomuseRequestCount, 1);
-      // expect(audiomuseIds, 'audiomuse-bpm'); // No longer passing IDs
       expect(audioMuseCookieReceived, isTrue);
       expect(downloadRequestCount, 2);
     },
